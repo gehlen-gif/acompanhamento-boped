@@ -64,6 +64,31 @@ def linha_por_subgrupo(h):
     return out
 
 
+PECAS = 'PEÇAS E ACESSÓRIOS'
+
+
+def marcar_pecas(h, linhas=None):
+    """Regra do Yghor (29/11/2026): peças nunca aparecem como subgrupo próprio; ou saem, ou vão juntas para uma
+    linha "PEÇAS E ACESSÓRIOS". É peça a linha do histórico cujo subgrupo é da linha PEÇA (linha_por_subgrupo) ou
+    cujo item é PEÇA na planilha de correlação (ex.: "PAR DE SUPORTE PARA PANTURRILHA D400", que vem no subgrupo
+    CADEIRA DE RODAS D400). Devolve uma Series booleana alinhada a h."""
+    import re
+    import unicodedata
+    k = lambda x: re.sub(r'[^A-Z0-9]', '', unicodedata.normalize('NFKD', str(x)).encode('ascii', 'ignore').decode().upper())
+    if linhas is None:
+        linhas = linha_por_subgrupo(h)
+    it_peca = set()
+    if CORRELACAO.exists():
+        c = pd.read_csv(CORRELACAO, sep=';', encoding='utf-8-sig', dtype=str).fillna('')
+        for r in c.itertuples(index=False):
+            if r[2] == 'PEÇA':
+                for n in [r[0]] + re.split(r'[|;/]', r[4]):
+                    if n.strip():
+                        it_peca.add(k(n))
+    sub = h['Sub Grupo'].fillna('(sem subgrupo)').astype(str).str.strip()
+    return (sub.map(linhas) == 'PEÇA') | h['Item'].map(lambda i: k(i) in it_peca)
+
+
 def main(h, data_ref):
     """h: histórico com colunas Data, cod_cliente, vt, Qtde e Sub Grupo."""
     clientes = json.loads((DADOS / 'carteiras_clientes.json').read_text(encoding='utf-8'))

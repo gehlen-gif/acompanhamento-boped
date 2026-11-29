@@ -4,7 +4,11 @@
 (function () {
   const MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
   const MESL = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
-  const LNOME = { HOME: 'Home', HEALTH: 'Health', BEAUTY: 'Beauty', ORTHO: 'OrthoCare', 'PEÇA': 'Peças', OUTROS: 'Outros' };
+  const LNOME = { HOME: 'Home', HEALTH: 'Health', BEAUTY: 'Beauty', ORTHO: 'OrthoCare', 'PEÇA': 'Peças e acessórios', OUTROS: 'Outros' };
+  // Regra do Yghor (29/11/2026): peças nunca aparecem como subgrupos próprios; todas vão para uma linha só.
+  const PECA = 'PEÇAS E ACESSÓRIOS';
+  const linDe = (ls, s) => (s === PECA ? 'PEÇA' : ls[s] || 'OUTROS');
+  const subDe = (ls, s) => (linDe(ls, s) === 'PEÇA' ? PECA : s);
   const LORD = ['HOME', 'HEALTH', 'BEAUTY', 'ORTHO', 'PEÇA', 'OUTROS'];
   const LS_PRECO = 'boped-hdet-precos', LS_PROJ = 'boped-hdet-projecoes';
   const NS = 'http://www.w3.org/2000/svg';
@@ -432,7 +436,7 @@
     idx.forEach((i) => {
       const hi = X.gi.get(B.D.gs[i]); if (hi == null) return;
       (X.by.get(hi) || []).forEach(([, it, si, d, pr, ql, q1, q0]) => {
-        const sn = H.subs[si], l = Lmap[sn] || 'OUTROS'; if (lin && l !== lin) return;
+        const l = linDe(Lmap, H.subs[si]), sn = subDe(Lmap, H.subs[si]); if (lin && l !== lin) return;
         let s = subs.get(sn); if (!s) { s = { sn, l, q1: 0, q0: 0, d: -1, pr: 0, ql: 0, it: new Map() }; subs.set(sn, s); }
         s.q1 += q1; s.q0 += q0;
         if (d > s.d || (d === s.d && ql > s.ql)) { s.d = d; s.pr = pr; s.ql = ql; s.itn = H.itens[it]; }
@@ -478,7 +482,7 @@
     });
     tb.replaceChildren(...rows);
     $('#hd-d-t').textContent = `Subgrupos comprados: ${nome}`;
-    $('#hd-d-s').textContent = `${C.INT.format(lst.length)} subgrupos${lst.length > lim ? `, mostrando ${C.INT.format(lim)} (use Mostrar para ver mais)` : ''}. Qt total = quantidade de 1º/jan a ${C.dataBR(B.ref)}; ▲ verde (crescimento ou novo) e ▼ vermelho (queda) comparam com o mesmo período de ${B.y0}, com a diferença em unidades. Clique no título de uma coluna para ordenar. Último pedido = último dia com quantidade positiva; o valor unitário é o do item comprado nesse dia (veja os itens clicando no subgrupo).` +
+    $('#hd-d-s').textContent = `${C.INT.format(lst.length)} subgrupos${lst.length > lim ? `, mostrando ${C.INT.format(lim)} (use Mostrar para ver mais)` : ''}. Qt total = quantidade de 1º/jan a ${C.dataBR(B.ref)}; ▲ verde (crescimento ou novo) e ▼ vermelho (queda) comparam com o mesmo período de ${B.y0}, com a diferença em unidades. Clique no título de uma coluna para ordenar. Último pedido = último dia com quantidade positiva; o valor unitário é o do item comprado nesse dia (veja os itens clicando no subgrupo). Peças e acessórios ficam somados numa linha só, "PEÇAS E ACESSÓRIOS" (clique para ver as peças).` +
       (temG ? '' : ' Sem grupo escolhido, junta todos os grupos dos filtros: o último pedido é o mais recente entre eles.');
     $('#hd-p-st').textContent = comP ? `Preços de ${precos.nome}: ${C.INT.format(precos.n)} itens no arquivo, ${C.INT.format(ach)} linhas desta tabela com preço. Diferença = preço atual ÷ último preço − 1 (vermelho: mais caro hoje).` : 'Envie ou cole a lista de preços atual para comparar com o último preço pago.';
   }
@@ -498,10 +502,12 @@
     sel.value = mixN;
     const med = p.hmed === 'v' ? 'v' : 'q';
     $('#hd-med').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m === med)));
-    const ls = B.ls, okL = (s) => !lin || (ls[s] || 'OUTROS') === lin;
-    const T = abc(X.H.mix[mixN].filter((x) => okL(x[0])).map(([s, q, v]) => ({ s, q, v })), med);
+    const ls = B.ls, okL = (s) => !lin || linDe(ls, s) === lin;
+    const tm = new Map();
+    X.H.mix[mixN].forEach(([s0, q, v]) => { if (!okL(s0)) return; const s = subDe(ls, s0), o = tm.get(s) || { s, q: 0, v: 0 }; o.q += q; o.v += v; tm.set(s, o); });
+    const T = abc(Array.from(tm.values()), med);
     const cm = new Map();
-    idx.forEach((i) => { const k = B.K.get(i); if (!k) return; k.S.forEach((x, si) => { const sn = B.D.subs[si]; if (!okL(sn)) return; const o = cm.get(sn) || { s: sn, v: 0, q: 0 }; o.v += x[0]; o.q += x[1]; cm.set(sn, o); }); });
+    idx.forEach((i) => { const k = B.K.get(i); if (!k) return; k.S.forEach((x, si) => { const sn = subDe(ls, B.D.subs[si]); if (!okL(sn)) return; const o = cm.get(sn) || { s: sn, v: 0, q: 0 }; o.v += x[0]; o.q += x[1]; cm.set(sn, o); }); });
     const G = abc(Array.from(cm.values()), med);
     const gMap = new Map(G.map((x) => [x.s, x])), tMap = new Map(T.map((x) => [x.s, x]));
     const fmt = (x) => (med === 'q' ? C.INT.format(x.q) : C.BRL.format(x.v));
