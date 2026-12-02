@@ -18,7 +18,7 @@ DADOS = HERE / 'dados'
 # id do bloco de dados -> (arquivo, campo do vendedor; None = catálogo mantido inteiro)
 FONTES = [('grupos', 'carteiras_grupos.json', 'vendedor'), ('clientes', 'carteiras_clientes.json', 'vendedor'),
           ('pedidos', 'pedidos.json', 'vendedor'), ('promocoes', 'promocoes.json', None),
-          ('promo_potencial', 'promo_potencial.json', 'vendedor'), ('promo_oport', 'promo_oportunidades.json', 'vendedor'), ('meta', 'meta.json', 'vendedor'),
+          ('promo_potencial', 'promo_potencial.json', 'vendedor'), ('promo_oport', 'promo_oportunidades.json', 'vendedor'), ('meta', 'meta.json', 'vendedor'), ('vendrep', 'vendas_rep.json', 'vendedor'),
           ('yoy', 'yoy.json', 'v')]
 # Abas que não entram no painel individual
 OCULTAR = """<style>#tab-btn-escala,#tab-btn-contas,#tab-btn-saojoao,#escala,#contas,#saojoao{display:none!important}</style>"""
@@ -85,6 +85,11 @@ def carregar(vendedor):
                 sel[0] = {**sel[0], **{k: linhas[0][k] for k in ('ref', 'ref_ant', 'linhas', 'catalogo', 'inicio') if k in linhas[0]},
                           'compras': {k: v for k, v in linhas[0].get('compras', {}).items() if k.endswith('|' + vendedor)}}
             linhas = sel
+        if id_ == 'meta':
+            # meta de outro mês não vale (virada do mês, antes da planilha nova)
+            ped = json.loads((DADOS / 'pedidos.json').read_text(encoding='utf-8'))
+            mes = str(ped[0].get('data_ref') or '')[:7] if ped else ''
+            linhas = [r for r in linhas if r.get('mes') == mes]
         dados[id_] = linhas
     return dados
 
