@@ -27,12 +27,44 @@ NOMES = {
     'CADEIRA DE RODAS MONOBLOCO T38 MAXMOVING': ['CADEIRA DE RODAS MOBLC T38 M2 MAX MOVING'],
     'CADEIRA DE HIGIENIZACAO D50': ['CADEIRA DE HIGIENIZACAO D50 ACO'],
     'CADEIRA MOTORIZADA RECLINÁVEL OPTIMUS': ['CADEIRA MOTORIZADA RECLINAVEL OPTIMUS', 'CADEIRA MOTORIZADA OPTIMUS RECLINAVEL'],
+    # dezembro/2026
+    'CADEIRA DE RODAS D400 T40 | T44 |T46': ['CADEIRA DE RODAS D400 T40', 'CADEIRA DE RODAS D400 T44', 'CADEIRA DE RODAS D400 T46'],
+    'CADEIRA DE RODAS D600 T40 |T44 | T46 | T48': ['CADEIRA DE RODAS D600 T40', 'CADEIRA DE RODAS D600 T44', 'CADEIRA DE RODAS D600 T46', 'CADEIRA DE RODAS D600 T48'],
+    'CADEIRA MOTORIZADA RECLINAVEL OPTIMUS': ['CADEIRA MOTORIZADA RECLINAVEL OPTIMUS', 'CADEIRA MOTORIZADA OPTIMUS RECLINAVEL'],
+    # dezembro/2026: nome no Qlik (pelo código do PDF) e, se houver, o nome antigo (itens_nome_antigo.json)
+    'PROTETOR DE PUNHO DELLAMED': ['PROTETOR DE PUNHO - U'],
+    'FAIXA ELÁSTICA DE PULSO - U': ['BANDAGEM ELASTICA DE PUNHO - U', 'BANDAGEM ELÁSTICA DE PUNHO - U'],
+    'FAIXA ELÁSTICA DE PULSO - E': ['BANDAGEM ELASTICA DE PUNHO - E', 'BANDAGEM ELÁSTICA DE PUNHO - E'],
+    'BANDAGEM ELÁSTICA TORNOZELO AJUSTÁVEL-U': ['BANDAGEM ELASTICA DE TORNOZELO - U', 'BANDAGEM ELÁSTICA TORNOZELO AJUSTÁVEL U'],
+    'MUNHEQUEIRA AJUSTAVEL DELLAMED': ['MUNHEQUEIRA AJUSTAVEL'],
+    'COTOVELEIRA AJUSTAVEL DELLAMED': ['COTOVELEIRA AJUSTAVEL'],
+    'COLAR CERVICAL DELLAMED - G': ['COLAR CERVICAL - G'],
+    'COLAR CERVICAL DELLAMED - P': ['COLAR CERVICAL - P'],
+    'COLAR CERVICAL DELLAMED - M': ['COLAR CERVICAL - M'],
+    'TIPÓIA VELPEAU DELLAMED - G': ['TIPOIA VELPEAU - G', 'TIPÓIA VELPEAU - G'],
+    'TIPÓIA VELPEAU DELLAMED - M': ['TIPOIA VELPEAU - M', 'TIPÓIA VELPEAU - M'],
+    'TIPÓIA VELPEAU DELLAMED - PP': ['TIPOIA VELPEAU - PP', 'TIPÓIA VELPEAU - PP'],
+    'FAIXA 3 PAINÉIS DELLAMED - G': ['FAIXA 3 PAINEIS - G', 'FAIXA 3 PAINÉIS - G'],
+    'FAIXA 3 PAINÉIS DELLAMED - M': ['FAIXA 3 PAINEIS - M', 'FAIXA 3 PAINÉIS - M'],
+    'FAIXA 3 PAINÉIS DELLAMED - P': ['FAIXA 3 PAINEIS - P', 'FAIXA 3 PAINÉIS - P'],
+    'FAIXA 5 PAINÉIS DELLAMED - P': ['FAIXA 5 PAINEIS - P', 'FAIXA 5 PAINÉIS - P'],
+    'FAIXA 5 PAINÉIS DELLAMED - M': ['FAIXA 5 PAINEIS - M', 'FAIXA 5 PAINÉIS - M'],
+    'FAIXA 5 PAINÉIS DELLAMED - G': ['FAIXA 5 PAINEIS - G', 'FAIXA 5 PAINÉIS - G'],
+    'IMOBILIZADOR ESTREITO TAM 50': ['IMOBILIZADOR DE JOELHO ESTREITO T50', 'IMOBILIZADOR DE JOELHO - ESTREITO TAM 50'],
+    'IMOBILIZADOR ESTREITO TAM 60': ['IMOBILIZADOR DE JOELHO ESTREITO T60', 'IMOBILIZADOR DE JOELHO - ESTREITO TAM 60'],
+    'IMOBILIZADOR ESTREITO TAM 70': ['IMOBILIZADOR DE JOELHO ESTREITO T70', 'IMOBILIZADOR DE JOELHO - ESTREITO TAM 70'],
+    'IMOBILIZADOR LARGO TAM 50': ['IMOBILIZADOR DE JOELHO LARGO T50', 'IMOBILIZADOR DE JOELHO - LARGO TAM 50'],
+    'IMOBILIZADOR LARGO TAM 60': ['IMOBILIZADOR DE JOELHO LARGO T60', 'IMOBILIZADOR DE JOELHO - LARGO TAM 60'],
+    'IMOBILIZADOR LARGO TAM 70': ['IMOBILIZADOR DE JOELHO LARGO T70', 'IMOBILIZADOR DE JOELHO - LARGO TAM 70'],
+    'CADEIRA DE RODAS D100': ['CADEIRA DE RODAS D100 T46'],
 }
 # Layout de novembro/2026: condição e segmento ficam nas linhas de cima e de baixo do item
 # ("45x210 de 15 em 15 / ou / 90 x 180 de 15 em 15", "FARMA / ou / OFF")
 LINHA2 = re.compile(r'^\s*(WELLNESS|HEALTH|HOME|ORTHO|BEAUTY)\s+(.*?)\s{2,}(\S.*?)\s+ou\s+(Black \w+)\s+(\d+)\s+(\d+)%\s+([\d,]+)%\s+R\$\s+([\d.,]+)')
 # Layout da reta final de novembro/2026: "45 a 210dd (12x)   FARMA | OFF   Prazão do Noel   1   0,00%   0,00%   R$ 79,00"
 LINHA3 = re.compile(r'^\s*(WELLNESS|HEALTH|HOME|ORTHO|BEAUTY)\s+(.*?)\s{2,}(\S.*?)\s{2,}(\d+\s*a\s*\d+dd(?:\s*\(\d+x\))?)\s+([A-Z]+(?:\s*\|\s*[A-Z]+)*)\s+(\S.*?)\s+(\d+)\s+([\d,]+)%\s+([\d,]+)%\s+R\$\s+([\d.,]+)')
+# Layout de dezembro/2026: sem coluna Cx Master; a condição "45 a 210dd ou / 90 até 180" vem no meio da lista
+LINHA4 = re.compile(r'^\s*(WELLNESS|HEALTH|HOME|ORTHO|BEAUTY)\s+(.*?)\s{2,}(\d+(?: ?/ ?\d+)*)\s+(?:.*?\s{2,})?([A-Z]+(?:\s*\|\s*[A-Z]+)*)\s{2,}(\S+)\s+([\d,]+)%\s+([\d,]+)%\s+R\$\s+([\d.,]+)')
 LINHA = re.compile(r'^\s*(WELLNESS|HEALTH|HOME|ORTHO)\s+(.*?)\s{2,}(\S.*?)\s+((?:de\s+)?(?:\d+(?:dd)?\s+)?até\s+\d+dd)\s+(?:TODOS\s+)?(Natal Azul \w+)\s+(\d+)\s+(\d+)%\s+([\d,]+)%\s+R\$\s+([\d.,]+)')
 
 
@@ -58,7 +90,17 @@ def main(pdf, hist, saida):
         m = LINHA.match(l)
         seg = None
         m3 = None if m else LINHA3.match(l)
-        if m3:
+        m4 = None if (m or m3) else LINHA4.match(l)
+        if m4:
+            linha, item, cod, seg, promo, icms, ipi, preco = m4.groups()
+            cx = 1
+            seg = re.sub(r'\s*\|\s*', ' ou ', seg)
+            cod = re.sub(r'\s*/\s*', ' / ', cod.strip())
+            conds = re.findall(r'(\d+\s*a\s*\d+dd(?:\s*ou)?|\d+\s*até\s*\d+(?:dd)?)', txt)
+            cond = re.sub(r'\s+', ' ', ' '.join(conds)).strip() or '-'
+            if cond.endswith(' ou'):
+                cond = cond[:-3]
+        elif m3:
             linha, item, cod, cond, seg, promo, cx, icms, ipi, preco = m3.groups()
             seg = re.sub(r'\s*\|\s*', ' ou ', seg)
             cod = re.sub(r'\s*/\s*', ' / ', cod.strip())
