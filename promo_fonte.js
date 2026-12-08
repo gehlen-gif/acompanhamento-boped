@@ -3,6 +3,8 @@
 // (atualizar_oportunidades.py): por grupo de clientes e vendedor, as ofertas em três níveis (1 Recompra, 2 Subgrupo,
 // 3 Linha), cada uma [promo_id, nível, qtd típica, pedido típico R$, último pedido, último valor unitário, peso, referência].
 (function () {
+  // 08/12/2026 (pedido do Yghor): quadro oculto. Para reativar no mesmo formato, troque OCULTO para false.
+  const OCULTO = true;
   const NIV = { 1: ['Recompra', 'po-1'], 2: ['Subgrupo', 'po-2'], 3: ['Linha', 'po-3'] };
   let C = null, built = false;
   const css = `
@@ -62,6 +64,7 @@
     C = ctx;
     const card = document.getElementById('po-card');
     if (!card) return;
+    if (OCULTO) { card.hidden = true; return; }
     let src = null;
     try { src = dash.data('promo_oport'); } catch (e) { src = null; }
     const all = src && src.status === 'ok' && Array.isArray(src.data) ? src.data : [];
