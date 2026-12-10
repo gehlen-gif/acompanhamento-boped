@@ -9,7 +9,8 @@ nomes do item no histórico. Os clientes são ligados ao grupo de clientes e ao
 vendedor pelo código do cliente (dados/carteiras_clientes.json).
 
 Gera dados/promocoes.json (os itens) e dados/promo_potencial.json (uma linha por
-grupo de clientes, vendedor e item em promoção com histórico de compra).
+grupo de clientes, vendedor e subgrupo em promoção com histórico de compra; desde 10/12/2026
+os itens do mesmo subgrupo somam numa linha só).
 """
 import json, re, sys
 from pathlib import Path
@@ -19,6 +20,22 @@ HERE = Path(__file__).resolve().parent
 DADOS = HERE / 'dados'
 RECENTE_DIAS = 30
 TOLERANCIA = 0.005  # último preço até 0,5% acima da promo conta como igual
+
+
+def variacoes(sub, itens, todos):
+    """Texto da coluna "Itens em promoção" sem repetir o subgrupo: só o tamanho/variação de cada item
+    (TIPÓIA VELPEAU DELLAMED - M e - G viram "M · G"). Subgrupo de um item só com o mesmo nome: "item único"."""
+    import os
+    if len(todos) == 1:
+        i = todos[0]
+        if i.strip().upper() == sub.strip().upper():
+            return 'item único'
+        return i
+    pre = os.path.commonprefix([i.upper() for i in todos])
+    if len(pre) < len(min(todos, key=len)):  # corta no último espaço ou hífen, para não partir palavra
+        pre = pre[:max(pre.rfind(' '), pre.rfind('-')) + 1]
+    out = [i[len(pre):].strip(' -') or i for i in itens]
+    return ' · '.join(out)
 
 
 def main(hist_xlsx, promos_json):
@@ -42,18 +59,28 @@ def main(hist_xlsx, promos_json):
             item2promo.setdefault(nome, []).append(p['id'])
     h = h[h['Item'].isin(item2promo)]
     h = h.merge(cli, on='cod_cliente', how='inner')
-    # Um item pode ter mais de uma promoção (ex.: D40 até 120dd e até 90dd): uma linha por item,
-    # comparando com o menor preço promocional, para não somar o histórico duas vezes.
+    # Um item pode ter mais de uma promoção (ex.: D40 até 120dd e até 90dd): fica a de menor preço, para não somar
+    # o histórico duas vezes. Desde 10/12/2026 (pedido do Yghor) a tabela de potencial tem uma linha por grupo de
+    # clientes, vendedor e SUBGRUPO: os tamanhos/variações do mesmo subgrupo (ex.: TIPÓIA VELPEAU - M e - G) somam
+    # numa linha só, e `itens` lista os itens em promoção que o grupo já comprou.
     produtos = {}
     for p in promos:
         produtos.setdefault(p['item'], []).append(p)
-    rows = []
+    por_sub = {}
     for item, ps in produtos.items():
         p = min(ps, key=lambda x: x['preco_promo'])
-        pid = '|'.join(x['id'] for x in ps)
-        cond = ' · '.join(f"R$ {x['preco_promo']:,.2f} {x['cond_pagamento']}".replace(',', 'X').replace('.', ',').replace('X', '.')
-                         for x in sorted(ps, key=lambda x: x['preco_promo'])) if len(ps) > 1 else p['cond_pagamento']
-        d = h[h['Item'].isin(p['itens_historico'])]
+        por_sub.setdefault(p.get('subgrupo', '') or item, []).append((item, ps, p))
+    rows = []
+    for sub, prods in por_sub.items():
+        nome2item = {}
+        for item, ps, p in prods:
+            for nome in p['itens_historico']:
+                nome2item.setdefault(nome, item)
+        info = {item: (ps, p) for item, ps, p in prods}
+        ordem = [item for item, _, _ in prods]
+        d = h[h['Item'].isin(nome2item)].copy()
+        d['item_promo'] = d['Item'].map(nome2item)
+        d['preco'] = d['item_promo'].map(lambda i: info[i][1]['preco_promo'])
         for (cg, vend), g in d.groupby(['cod_grupo', 'vendedor']):
             compras = g[g['Qtde'] > 0]
             if compras.empty:
@@ -62,8 +89,9 @@ def main(hist_xlsx, promos_json):
             ult = compras[compras['Data'] == ult_data]
             ult_qtd = float(ult['Qtde'].sum())
             ult_valor = float(ult['vt'].sum() / ult_qtd) if ult_qtd else None
+            # preço da promo de referência: o dos itens do último pedido (média pela quantidade, se forem vários)
+            preco = round(float((ult['preco'] * ult['Qtde']).sum() / ult_qtd), 2) if ult_qtd else min(info[i][1]['preco_promo'] for i in ordem)
             dias = int((ref - ult_data).days)
-            preco = p['preco_promo']
             dif = (ult_valor - preco) / preco if ult_valor else None
             if dias <= RECENTE_DIAS:
                 sit = 'Comprou recentemente'
@@ -71,9 +99,19 @@ def main(hist_xlsx, promos_json):
                 sit = 'Já paga o preço da promo'
             else:
                 sit = 'Potencial'
+            comprados = set(compras['item_promo'])
+            itens = [i for i in ordem if i in comprados]
+            conds = []
+            for i in itens:
+                for x in sorted(info[i][0], key=lambda x: x['preco_promo']):
+                    c = f"R$ {x['preco_promo']:,.2f} {x['cond_pagamento']}".replace(',', 'X').replace('.', ',').replace('X', '.')
+                    if c not in conds:
+                        conds.append(c)
+            cond = ' · '.join(conds) if len(conds) > 1 else info[itens[0]][1]['cond_pagamento']
             gi = grupos.get((cg, vend), {})
             rows.append({
-                'promo_id': pid, 'subgrupo': p.get('subgrupo', ''), 'item_promo': item, 'linha': p['linha'], 'preco_promo': preco,
+                'promo_id': '|'.join(x['id'] for i in itens for x in info[i][0]), 'subgrupo': sub,
+                'item_promo': variacoes(sub, itens, ordem), 'itens': itens, 'linha': info[itens[0]][1]['linha'], 'preco_promo': preco,
                 'condicao_promo': cond,
                 'cod_grupo': cg, 'vendedor': vend, 'grupo': gi.get('grupo', ''), 'time': gi.get('time', ''),
                 'qtd_historica': float(g['Qtde'].sum()), 'pedidos': int(compras['Data'].nunique()),

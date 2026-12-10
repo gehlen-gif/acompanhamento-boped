@@ -435,9 +435,9 @@
       <h2>Potencial de compra dos itens em promoção</h2>
       <p class="note" id="pot-note"></p>
       <div class="scroll">
-        <table id="tab-pot" data-source="promo_potencial" data-row-key="cod_grupo,vendedor,promo_id">
+        <table id="tab-pot" data-source="promo_potencial" data-row-key="cod_grupo,vendedor,subgrupo">
           <thead><tr>
-            <th data-field="grupo">Grupo de cliente</th><th data-field="vendedor">Vendedor</th><th data-field="subgrupo">Subgrupo</th><th data-field="item_promo">Item em promoção</th>
+            <th data-field="grupo">Grupo de cliente</th><th data-field="vendedor">Vendedor</th><th data-field="subgrupo">Subgrupo</th><th data-field="item_promo">Itens em promoção</th>
             <th data-field="situacao_promo">Situação</th>
             <th data-field="qtd_historica" class="n">Qtd. histórica</th><th data-field="qtd_ultimo_pedido" class="n">Qtd. último pedido</th>
             <th data-field="ultimo_pedido">Último pedido</th>
@@ -464,7 +464,7 @@
       </div>
     </section>
 
-    <p class="note" id="regra-promo">Histórico de pedidos de 2026 até a data da última atualização, ligado à carteira pelo código do cliente. Qtd. histórica soma as compras menos as devoluções do período. Último pedido é a data mais recente com compra do item, e o último valor pago é a média do valor unitário nessa data. Cor da data do último pedido: vermelho até 30 dias, amarelo de 31 a 45 dias, verde acima de 45 dias. Situação: "Comprou recentemente" se o último pedido tem até 30 dias; "Já paga o preço da promo" se o último valor pago está até 0,5% acima do preço da promoção ou abaixo dele; "Potencial" nos demais casos.</p>
+    <p class="note" id="regra-promo">Histórico de pedidos de 2026 até a data da última atualização, ligado à carteira pelo código do cliente. Qtd. histórica soma as compras menos as devoluções do período. Cada linha é um grupo de clientes e um subgrupo: os itens do subgrupo em promoção (tamanhos e variações) somam juntos. Último pedido é a data mais recente com compra de algum desses itens, e o último valor pago é a média do valor unitário nessa data; o preço promo de comparação é o dos itens desse pedido. Cor da data do último pedido: vermelho até 30 dias, amarelo de 31 a 45 dias, verde acima de 45 dias. Situação: "Comprou recentemente" se o último pedido tem até 30 dias; "Já paga o preço da promo" se o último valor pago está até 0,5% acima do preço da promoção ou abaixo dele; "Potencial" nos demais casos.</p>
   </div>
 
   <div class="pane" id="yoy">
@@ -2577,7 +2577,7 @@ function drawPromo(scope) {
 
   const inScope = new Set(scope.map((r) => r.cod_grupo + '|' + r.vendedor));
   const ids = new Set(shownPromos.map((r) => r.item));
-  const scoped0 = pp.data.filter((r) => inScope.has(r.cod_grupo + '|' + r.vendedor) && ids.has(r.item_promo));
+  const scoped0 = pp.data.filter((r) => inScope.has(r.cod_grupo + '|' + r.vendedor) && (r.itens || [r.item_promo]).some((i) => ids.has(i)));
   fillMulti($('#f-psub'), 'Todos', Array.from(new Set(promos.map((r) => r.subgrupo))).sort((a, b) => a.localeCompare(b, 'pt-BR')), p.psub);
   const dl = $('#lista-grupos');
   const gnames = Array.from(new Set(scoped0.map((r) => r.grupo))).sort((a, b) => a.localeCompare(b, 'pt-BR'));
@@ -2591,7 +2591,7 @@ function drawPromo(scope) {
   const pot = new Set(base.filter((r) => r.situacao_promo === 'Potencial').map((r) => r.cod_grupo + '|' + r.vendedor));
   const rec = new Set(base.filter((r) => r.situacao_promo === 'Comprou recentemente').map((r) => r.cod_grupo + '|' + r.vendedor));
   $('#pr-grupos').textContent = INT.format(grupos.size);
-  $('#pr-grupos-s').textContent = INT.format(base.length) + ' combinações de grupo e item';
+  $('#pr-grupos-s').textContent = INT.format(base.length) + ' combinações de grupo e subgrupo';
   $('#pr-pot').textContent = INT.format(pot.size);
   $('#pr-rec').textContent = INT.format(rec.size);
   if ((p.aba || 'pedidos') === 'promocoes') {
@@ -2603,10 +2603,10 @@ function drawPromo(scope) {
   const sorted = rows.slice().sort((a, b) => (order[a.situacao_promo] - order[b.situacao_promo]) || (b.qtd_historica - a.qtd_historica));
   const n = Number(p.top || 50);
   const shown = sorted.slice(0, n);
-  $('#pot-note').textContent = `${INT.format(shown.length)} de ${INT.format(rows.length)} linhas (uma por grupo de clientes e item), com potencial primeiro e, dentro de cada situação, quem mais comprou no histórico. Clique no grupo ou no subgrupo para analisar. Use "Mostrar" para ver mais linhas.`;
+  $('#pot-note').textContent = `${INT.format(shown.length)} de ${INT.format(rows.length)} linhas (uma por grupo de clientes e subgrupo, somando os itens do subgrupo em promoção que o grupo já comprou), com potencial primeiro e, dentro de cada situação, quem mais comprou no histórico. Clique no grupo ou no subgrupo para analisar. Use "Mostrar" para ver mais linhas.`;
   const cls = { 'Potencial': 'ok', 'Comprou recentemente': 'bad', 'Já paga o preço da promo': 'warn' };
   $('#tab-pot tbody').replaceChildren(...shown.map((r) => {
-    const tr = el('tr'); tr.dataset.key = [r.cod_grupo, r.vendedor, r.promo_id].map(enc).join(',');
+    const tr = el('tr'); tr.dataset.key = [r.cod_grupo, r.vendedor, r.subgrupo].map(enc).join(',');
     const st = el('td'); st.append(el('span', 'pill ' + cls[r.situacao_promo], r.situacao_promo));
     const dt = el('td'); dt.append(dateBadge(r.ultimo_pedido, r.dias_ultimo_pedido));
     dt.append(el('div', 'note', r.dias_ultimo_pedido === 0 ? 'hoje' : `há ${INT.format(r.dias_ultimo_pedido)} dias`));
@@ -2615,7 +2615,7 @@ function drawPromo(scope) {
     const dif = el('td', 'n', r.dif_vs_promo == null ? '—' : (r.dif_vs_promo > 0 ? '+' : '') + PCT.format(r.dif_vs_promo));
     const gtd = el('td', 'link', r.grupo); gtd.dataset.pick = 'grupo'; gtd.dataset.v = r.cod_grupo; gtd.title = 'Ver os subgrupos com potencial deste grupo';
     const stdd = el('td', 'link', r.subgrupo); stdd.dataset.pick = 'sub'; stdd.dataset.v = r.subgrupo; stdd.title = 'Ver os grupos de clientes com potencial neste subgrupo';
-    tr.append(gtd, el('td', null, r.vendedor), stdd, el('td', null, r.item_promo), st,
+    tr.append(gtd, el('td', null, r.vendedor), stdd, Object.assign(el('td', null, r.item_promo), { title: (r.itens || []).join('\n') }), st,
       el('td', 'n', INT.format(r.qtd_historica)), el('td', 'n', INT.format(r.qtd_ultimo_pedido)), dt,
       el('td', 'n', r.ultimo_valor_unit == null ? '—' : BRL2.format(r.ultimo_valor_unit)), prc, dif);
     return tr;
@@ -2641,11 +2641,11 @@ function drawFoco(p, rows, gsel) {
     ['Comprou recentemente', 't-rec', 'Último pedido há até 30 dias: não oferecer mais barato'],
     ['Já paga o preço da promo', 't-ja', 'Último valor pago igual ou menor que a promo']];
   const unit = mode === 'grupo' ? (rs) => rs.length : (rs) => new Set(rs.map((r) => r.cod_grupo + '|' + r.vendedor)).size;
-  const word = mode === 'grupo' ? ['item', 'itens'] : ['grupo de clientes', 'grupos de clientes'];
+  const word = mode === 'grupo' ? ['subgrupo', 'subgrupos'] : ['grupo de clientes', 'grupos de clientes'];
   const vend = Array.from(new Set(rows.map((r) => r.vendedor))).join(' / ');
   if (mode === 'grupo') {
     $('#foco-title').textContent = (gsel ? gsel.grupo : p.pgrupo) + (p.psub ? ' · ' + msTxt(p.psub) : '');
-    $('#foco-note').textContent = `${vend}. ${INT.format(rows.length)} ${rows.length === 1 ? 'item' : 'itens'} em promoção que este grupo de clientes já comprou, em ${INT.format(new Set(rows.map((r) => r.subgrupo)).size)} subgrupos. Clique em uma situação para filtrar a tabela abaixo.`;
+    $('#foco-note').textContent = `${vend}. ${INT.format(rows.length)} ${rows.length === 1 ? 'subgrupo' : 'subgrupos'} em promoção que este grupo de clientes já comprou. Clique em uma situação para filtrar a tabela abaixo.`;
   } else {
     $('#foco-title').textContent = (msVal(p.psub).length > 1 ? 'Subgrupos ' : 'Subgrupo ') + msTxt(p.psub);
     $('#foco-note').textContent = `${INT.format(unit(rows))} grupos de clientes já compraram itens deste subgrupo, somando ${INT.format(d3.sum(rows, (r) => r.qtd_historica))} unidades no histórico. Clique em uma situação para filtrar a tabela abaixo.`;
