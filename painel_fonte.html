@@ -840,6 +840,7 @@
 
 <script src="hdet.js"></script>
 <script src="promo.js"></script>
+<script src="ortho.js"></script>
 <script>
 const BRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
 const BRLc = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', notation: 'compact', maximumFractionDigits: 1 });
@@ -1597,55 +1598,8 @@ function drawOrtho(scope, allGrupos) {
     return tr;
   }));
 
-  // grupos de clientes por situação
-  const cont = new Map(); buy.forEach((x) => Object.keys(x.o.s || {}).forEach((s) => cont.set(s, (cont.get(s) || 0) + 1)));
-  const rank = Array.from(cont.entries()).sort((a, b) => b[1] - a[1]).map(([s]) => s);
-  const falta = (o) => rank.filter((s) => !(o.s || {})[s]).slice(0, 3).join(', ');
-  const topS = (o) => Object.entries(o.s || {}).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([s]) => s).join(', ');
-  const fat1 = (x) => x.r.faturamento;
-  const shares = buy.filter((x) => x.o.a1 > 0 && fat1(x) > 0).map((x) => x.o.a1 / fat1(x));
-  const shareMed = shares.length ? med(shares, (v) => v) : 0;
-  // porte parecido: os 20 compradores com vendas no ano (todas as linhas) mais próximas
-  const porte = buy.filter((x) => x.o.np > 0 && fat1(x) > 0).map((x) => ({ f: fat1(x), t: x.o.t / x.o.np })).sort((a, b) => a.f - b.f);
-  const pedidoTipico = (f) => {
-    if (!porte.length) return 0;
-    let i = porte.findIndex((o) => o.f >= f); if (i < 0) i = porte.length;
-    const lo = Math.max(0, Math.min(i - 10, porte.length - 20));
-    return med(porte.slice(lo, lo + 20), (o) => o.t);
-  };
-  const n = p.top || 50;
-  const HEAD = {
-    compram: ['Grupo de cliente', 'Vendedor', 'UF', 'Segmento', ['OrthoCare ' + ano0, 'n'], ['OrthoCare ' + ano1, 'n'], ['%', 'n'], ['Última compra', 'n'], ['Pedidos', 'n'], ['Mix', 'n'], 'Faixa do pedido médio', 'Ainda não compra'],
-    pararam: ['Grupo de cliente', 'Vendedor', 'UF', 'Segmento', ['OrthoCare no histórico', 'n'], ['Última compra', 'n'], ['Dias sem comprar', 'n'], ['Pedidos', 'n'], 'O que comprava', ['Vendas no ano (todas as linhas)', 'n'], 'Faixa do pedido médio'],
-    nunca: ['Grupo de cliente', 'Vendedor', 'UF', 'Segmento', 'Status', ['Vendas no ano (todas as linhas)', 'n'], ['Último faturamento', 'n'], ['Pedido OrthoCare de quem tem porte parecido', 'n'], 'Mix sugerido para começar'],
-  };
-  $('#tab-ocli thead tr').replaceChildren(...HEAD[sit].map((h) => (Array.isArray(h) ? el('th', h[1], h[0]) : el('th', null, h))));
-  let lista;
-  if (sit === 'compram') lista = comp.slice().sort((a, b) => b.o.a1 - a.o.a1 || b.o.t - a.o.t);
-  else if (sit === 'pararam') lista = par.slice().sort((a, b) => b.o.t - a.o.t);
-  else lista = nun.slice().sort((a, b) => fat1(b) - fat1(a));
-  const dias = (iso) => Math.round((Date.parse(ref) - Date.parse(iso)) / 864e5);
-  $('#tab-ocli tbody').replaceChildren(...lista.slice(0, n).map((x) => {
-    const r = x.r, o = x.o, tr = el('tr');
-    tr.append(el('td', null, r.grupo), el('td', null, r.vendedor), el('td', null, r.uf || ''), el('td', null, r.segmento || ''));
-    if (sit === 'compram') {
-      tr.append(el('td', 'n', BRL.format(o.a0 || 0)), el('td', 'n', BRL.format(o.a1 || 0)), el('td', 'n ' + sinal((o.a1 || 0) - (o.a0 || 0)), pctTxt(o.a0 || 0, o.a1 || 0)), el('td', 'n', dBR(o.u)),
-        el('td', 'n', INT.format(o.np || 0)), el('td', 'n', INT.format(Object.keys(o.s || {}).length)), el('td', null, oFaixa(o.t / Math.max(1, o.np)).nome.replace('Mix de ', '')), el('td', null, falta(o)));
-    } else if (sit === 'pararam') {
-      tr.append(el('td', 'n', BRL.format(o.t)), el('td', 'n', dBR(o.u)), el('td', 'n', INT.format(dias(o.u))), el('td', 'n', INT.format(o.np || 0)), el('td', null, topS(o)),
-        el('td', 'n', BRL.format(fat1(x))), el('td', null, oFaixa(o.t / Math.max(1, o.np)).nome.replace('Mix de ', '')));
-    } else {
-      const esp = pedidoTipico(fat1(x));
-      const st = el('td'); st.append(statusPill(r.status || '')); tr.append(st, el('td', 'n', BRL.format(fat1(x))), el('td', 'n', dBR(r.ultimo_faturamento)), el('td', 'n', fat1(x) > 0 ? BRL.format(esp) : '—'), el('td', null, fat1(x) > 0 ? oFaixa(esp).nome : O_FAIXAS[0].nome));
-    }
-    return tr;
-  }));
-  const txt = {
-    compram: `${INT.format(comp.length)} grupos compraram OrthoCare nos últimos ${O_DIAS} dias, do maior valor no ano para o menor. "Ainda não compra": os subgrupos mais comprados pelos outros grupos do filtro que este grupo nunca levou.`,
-    pararam: `${INT.format(par.length)} grupos já compraram OrthoCare, mas não desde ${dBR(corte)}. Ordem: quem mais comprou no histórico. A faixa mostra o tamanho do pedido médio que faziam.`,
-    nunca: `${INT.format(nun.length)} grupos nunca compraram OrthoCare, dos que mais compram outras linhas no ano para os que menos compram. "Porte parecido": pedido médio de OrthoCare (mediana) dos 20 compradores do filtro com vendas no ano mais próximas às do grupo; ele define a faixa do mix sugerido. Nos compradores, OrthoCare pesa ${PCT.format(shareMed)} das vendas (mediana).`,
-  };
-  $('#o-cli-note').textContent = txt[sit] + (lista.length > n ? ` Mostrando ${INT.format(n)} de ${INT.format(lista.length)}.` : '');
+  // Grupos de clientes (com ordenação) e compradores sem palmilhas: ortho_fonte.js
+  if (window.drawOrthoExtra) window.drawOrthoExtra({ p, O, sit, ref, ano0, ano1, corte, comp, par, nun, buy, linhas, h: { el, $, BRL, INT, PCT, set, P, msTroca, msVal, marcaOrd, cmpOrd, med, oFaixa, O_FAIXAS, O_DIAS, dBR, sinal, pctTxt, statusPill, draw } });
   $('#regra-ortho').textContent = `Fonte: Histórico de Pedidos (Valor Total, líquido de cancelamentos e devoluções), subgrupos da linha ORTHO pela planilha de correlação item × subgrupo × linha. Cada cliente vai para o grupo de clientes e o vendedor da carteira de hoje; clientes fora das carteiras do time não entram. Um pedido é o conjunto de itens OrthoCare de um grupo de clientes no mesmo dia.`;
   if ((p.aba || 'pedidos') === 'ortho') {
     const s1 = subs[0];

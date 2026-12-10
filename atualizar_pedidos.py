@@ -148,10 +148,10 @@ OCULTAR_PRIVADOS = '<style>#tab-btn-saojoao,#saojoao{display:none!important}</st
 
 def com_scripts(page):
     """No HTML autônomo, os scripts próprios (no painel do Claude, files/<nome>) entram no lugar do <script src>."""
-    js = (HERE / 'hdet_fonte.js').read_text(encoding='utf-8').replace('</', '<\\/')
-    page = page.replace('<script src="hdet.js"></script>', '<script>\n' + js + '\n</script>', 1)
-    js = (HERE / 'promo_fonte.js').read_text(encoding='utf-8').replace('</', '<\\/')
-    return page.replace('<script src="promo.js"></script>', '<script>\n' + js + '\n</script>', 1)
+    for nome, fonte in [('hdet.js', 'hdet_fonte.js'), ('promo.js', 'promo_fonte.js'), ('ortho.js', 'ortho_fonte.js')]:
+        js = (HERE / fonte).read_text(encoding='utf-8').replace('</', '<\\/')
+        page = page.replace(f'<script src="{nome}"></script>', '<script>\n' + js + '\n</script>', 1)
+    return page
 
 
 def build_html(data_ref):

@@ -3,7 +3,8 @@
 Estrutura (chaves curtas, valores zerados omitidos):
 - grupos: uma linha por grupo de clientes da carteira que já comprou ORTHO
   g, v, t (total do histórico), a1/a0 (acumulado do ano até a data de referência / mesmo período do ano anterior),
-  m (mês atual), p/u (primeira e última compra), np (pedidos = dias com compra), mm {AAAA-MM: valor}, s {subgrupo: valor}
+  m (mês atual), p/u (primeira e última compra), np (pedidos = dias com compra), mm {AAAA-MM: valor}, s {subgrupo: valor},
+  pp (palmilhas que o GRUPO comprou no histórico, somando todos os vendedores; ausente = nunca comprou palmilhas)
 - cestas: pedidos ORTHO (grupo + dia) para montar o mix sugerido: [índice do grupo, valor, [[índice do subgrupo, valor, qtd], ...]]
 - subs: subgrupos ORTHO; preco: preço unitário mediano dos últimos 12 meses por subgrupo
 """
@@ -34,6 +35,10 @@ def main(h, data_ref):
     h['k'] = h['cod_grupo'].astype(str) + '|' + h['vendedor']
     d = h['Data']
 
+    # Palmilhas (subgrupos PALMILHA ...: Balance, Comfort, Soften): por código de grupo, em qualquer carteira (10/12/2026)
+    pal = h[h['subgrupo'].str.upper().str.startswith('PALMILHA')].groupby(h['cod_grupo'].astype(str))['vt'].sum()
+    pal = pal[pal > 0.5]
+
     subs = sorted(h['subgrupo'].unique())
     si = {s: i for i, s in enumerate(subs)}
     r2 = lambda x: round(float(x), 2)
@@ -49,7 +54,8 @@ def main(h, data_ref):
                'p': pos.min().strftime('%Y-%m-%d') if len(pos) else None, 'u': pos.max().strftime('%Y-%m-%d') if len(pos) else None,
                'np': int(pos.dt.normalize().nunique()),
                'mm': {m: r2(val) for m, val in x.groupby(xd.dt.strftime('%Y-%m'))['vt'].sum().items() if abs(val) >= 0.5},
-               's': {s: r2(val) for s, val in x.groupby('subgrupo')['vt'].sum().items() if val > 0.5}}
+               's': {s: r2(val) for s, val in x.groupby('subgrupo')['vt'].sum().items() if val > 0.5},
+               'pp': r2(pal.get(g, 0))}
         grupos.append({kk: vv for kk, vv in row.items() if vv not in (0, 0.0, {}, None)})
     gi = {r['g'] + '|' + r['v']: i for i, r in enumerate(grupos)}
 
@@ -70,5 +76,6 @@ def main(h, data_ref):
            'grupos': grupos, 'cestas': cestas}
     (DADOS / 'ortho.json').write_text(json.dumps([out], ensure_ascii=False, separators=(',', ':'), allow_nan=False), encoding='utf-8')
     print(f"ortho: {len(grupos)} grupos | {len(cestas)} pedidos | {len(subs)} subgrupos | histórico R$ {h['vt'].sum():,.0f}"
+          f" | sem palmilhas {sum(1 for r in grupos if not r.get('pp'))}"
           f" | ano R$ {sum(r.get('a1', 0) for r in grupos):,.0f} x ant R$ {sum(r.get('a0', 0) for r in grupos):,.0f}")
     return out
