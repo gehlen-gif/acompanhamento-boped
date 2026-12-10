@@ -57,7 +57,17 @@ NOMES = {
     'IMOBILIZADOR LARGO TAM 60': ['IMOBILIZADOR DE JOELHO LARGO T60', 'IMOBILIZADOR DE JOELHO - LARGO TAM 60'],
     'IMOBILIZADOR LARGO TAM 70': ['IMOBILIZADOR DE JOELHO LARGO T70', 'IMOBILIZADOR DE JOELHO - LARGO TAM 70'],
     'CADEIRA DE RODAS D100': ['CADEIRA DE RODAS D100 T46'],
+    # dezembro/2026 v3 (10/12): o PDF usa travessão (–) no tamanho
+    'Bota Longa Suporte Alumínio – G': ['BOTA IMOBILIZADORA LONGA ALUMINIO - G'],
+    'Bota Longa Suporte Alumínio – M': ['BOTA IMOBILIZADORA LONGA ALUMINIO - M'],
+    'Bota Longa Suporte Alumínio – P': ['BOTA IMOBILIZADORA LONGA ALUMINIO - P'],
+    'TERMOMETRO KF-HW-005 INFRA': ['TERMOMETRO KF-HW-005 INFRA', 'TERMOMETRO INFRAVERMELHO KF-HW-005'],
 }
+PALAVRAS_FORA = {'DE', 'DA', 'DO', 'PARA', 'P', 'C', 'COM'}
+
+
+def palavras(s):
+    return frozenset(w for w in re.split(r'[\s\-/]+', norm(s)) if w and w not in PALAVRAS_FORA)
 # Layout de novembro/2026: condição e segmento ficam nas linhas de cima e de baixo do item
 # ("45x210 de 15 em 15 / ou / 90 x 180 de 15 em 15", "FARMA / ou / OFF")
 LINHA2 = re.compile(r'^\s*(WELLNESS|HEALTH|HOME|ORTHO|BEAUTY)\s+(.*?)\s{2,}(\S.*?)\s+ou\s+(Black \w+)\s+(\d+)\s+(\d+)%\s+([\d,]+)%\s+R\$\s+([\d.,]+)')
@@ -66,6 +76,67 @@ LINHA3 = re.compile(r'^\s*(WELLNESS|HEALTH|HOME|ORTHO|BEAUTY)\s+(.*?)\s{2,}(\S.*
 # Layout de dezembro/2026: sem coluna Cx Master; a condição "45 a 210dd ou / 90 até 180" vem no meio da lista
 LINHA4 = re.compile(r'^\s*(WELLNESS|HEALTH|HOME|ORTHO|BEAUTY)\s+(.*?)\s{2,}(\d+(?: ?/ ?\d+)*)\s+(?:.*?\s{2,})?([A-Z]+(?:\s*\|\s*[A-Z]+)*)\s{2,}(\S+)\s+([\d,]+)%\s+([\d,]+)%\s+R\$\s+([\d.,]+)')
 LINHA = re.compile(r'^\s*(WELLNESS|HEALTH|HOME|ORTHO)\s+(.*?)\s{2,}(\S.*?)\s+((?:de\s+)?(?:\d+(?:dd)?\s+)?até\s+\d+dd)\s+(?:TODOS\s+)?(Natal Azul \w+)\s+(\d+)\s+(\d+)%\s+([\d,]+)%\s+R\$\s+([\d.,]+)')
+
+
+def desquebrar(ls):
+    """Dezembro/2026 v3: o pdftotext às vezes quebra 2 itens seguidos em colunas ("ORTHO" / "ORTHO" sozinhos, depois os
+    2 nomes, os 2 códigos, os 2 segmentos, as 2 promoções, ICMS, IPI e os 2 preços, cada um numa linha). Remonta cada
+    item numa linha só, no formato do LINHA4."""
+    out, i = [], 0
+    so_linha = re.compile(r'^\s*(WELLNESS|HEALTH|HOME|ORTHO|BEAUTY)\s*$')
+    while i < len(ls):
+        k = 0
+        while i + k < len(ls) and so_linha.match(ls[i + k]):
+            k += 1
+        if not k:
+            out.append(ls[i]); i += 1
+            continue
+        linhas = [so_linha.match(ls[i + n]).group(1) for n in range(k)]
+        j = i + k
+        itens = []
+        while j < len(ls) and len(itens) < k:
+            if ls[j].strip():
+                itens.append(re.sub(r'\s+', ' ', ls[j]).strip())
+            j += 1
+        cods, segs, promos, pcts, precos = [], [], [], [], []
+        while j < len(ls) and len(precos) < k:
+            l = ls[j]
+            mc = re.match(r'^\s*(\d{5,10}(?:\s*/\s*\d+)*)\b', l)
+            if mc and len(cods) < k:
+                cods.append(mc.group(1))
+            segs += re.findall(r'[A-Z]+(?:\s*\|\s*[A-Z]+)+', l)
+            mp = re.match(r'^\s*((?=[A-Z0-9]*[A-Z])[A-Z0-9]{6,})\s*$', l)  # nome da promoção (o código sozinho não conta)
+            if mp:
+                promos.append(mp.group(1))
+            pcts += re.findall(r'([\d,]+)%', l)
+            mr = re.match(r'^\s*([\d.]+,\d{2})\s*$', l)
+            if mr:
+                precos.append(mr.group(1))
+            j += 1
+        if len(itens) == len(cods) == len(segs) == len(promos) == len(precos) == k and len(pcts) == 2 * k:
+            for n in range(k):
+                out.append(f'{linhas[n]}   {itens[n]}   {cods[n]}   {segs[n]}   {promos[n]}   {pcts[n]}%   {pcts[k + n]}%   R$   {precos[n]}')
+            i = j
+        else:  # não reconheceu: segue como antes (o item fica de fora e aparece na contagem)
+            out.append(ls[i]); i += 1
+    return out
+
+
+def cond_dezembro(ls):
+    """Condição de pagamento do layout de dezembro: o texto entre o código do item e o segmento (FARMA | OFF), que vem
+    quebrado em várias linhas ("45 a" / "210dd" / "ou" / "90 até" / "180"). Junta na ordem e tira as repetições."""
+    pedacos = []
+    for l in ls:
+        m = re.search(r'\b[A-Z]+(?:\s*\|\s*[A-Z]+)+(?:\s|$)', l)
+        if not m:
+            continue
+        antes = re.sub(r'^.*\b\d{5,10}(?:\s*/\s*\d+)*', '', l[:m.start()])
+        if not re.search(r'\d{5,}', l[:m.start()]):  # linha sem código (ex.: "210dd   FARMA | OFF")
+            antes = l[:m.start()]
+        pedacos.append(antes.strip())
+    junto = re.sub(r'\s+', ' ', ' '.join(pedacos))
+    conds = re.findall(r'\d+ a \d+dd|\d+ até \d+(?:dd)?', junto)
+    return ' ou '.join(dict.fromkeys(conds)) or '-'
 
 
 def norm(s):
@@ -79,13 +150,17 @@ def main(pdf, hist, saida):
     por_norm = {norm(i): i for i in sub}
     promos, vistos, faltam = [], set(), []
     # validade e título ("Preços Válidos: 24 a 30/11"), mostrados no painel
-    mv = re.search(r'Pre[cç]os V[aá]lidos:?\s*(.+)', txt)
+    mv = re.search(r'Pre[cç]os V[aá]lidos:?\s*(.+)(?:\n\s*(.+))?', txt)
     validade = re.sub(r'\s+', ' ', mv.group(1)).strip() if mv else ''
+    if mv and validade.endswith(' ou') and mv.group(2):  # v3 de dezembro: "até 31/12 ou" / "enquanto duraram os estoques"
+        validade += ' ' + re.sub(r'\s+', ' ', mv.group(2)).strip()
     if validade and not re.search(r'/\d{4}', validade):
-        validade += '/' + str(pd.Timestamp.today().year)
+        validade = re.sub(r'(\d{1,2}/\d{1,2})(?![/\d])', r'\1/' + str(pd.Timestamp.today().year), validade, count=1)
     mt = re.search(r'PROMO[ÇC][ÕO]ES[^\n]*', txt)
     titulo = re.sub(r'\s+', ' ', mt.group(0)).strip().title() if mt else 'Promoções do mês'
     ls = txt.splitlines()
+    cond4 = cond_dezembro(ls)
+    ls = desquebrar(ls)
     for i, l in enumerate(ls):
         m = LINHA.match(l)
         seg = None
@@ -96,10 +171,7 @@ def main(pdf, hist, saida):
             cx = 1
             seg = re.sub(r'\s*\|\s*', ' ou ', seg)
             cod = re.sub(r'\s*/\s*', ' / ', cod.strip())
-            conds = re.findall(r'(\d+\s*a\s*\d+dd(?:\s*ou)?|\d+\s*até\s*\d+(?:dd)?)', txt)
-            cond = re.sub(r'\s+', ' ', ' '.join(conds)).strip() or '-'
-            if cond.endswith(' ou'):
-                cond = cond[:-3]
+            cond = cond4
         elif m3:
             linha, item, cod, cond, seg, promo, cx, icms, ipi, preco = m3.groups()
             seg = re.sub(r'\s*\|\s*', ' ou ', seg)
@@ -128,6 +200,13 @@ def main(pdf, hist, saida):
             continue
         vistos.add(chave)
         nomes = NOMES.get(item) or ([por_norm[norm(item)]] if norm(item) in por_norm else [])
+        # desde 10/12/2026: o mesmo item aparece no histórico com dois nomes (antes e depois da troca de nomes do Qlik,
+        # ex.: "D7 UNIVERSAL - MULETA AXILAR" e "MULETA AXILAR D7 UNIVERSAL"); entram os dois quando o subgrupo é o
+        # mesmo e as palavras também (sem acento, ordem, "DE"/"PARA")
+        if nomes:
+            sg = sub.get(nomes[0])
+            alvo = {palavras(n) for n in nomes}
+            nomes = nomes + [n for n, g in sub.items() if g == sg and n not in nomes and palavras(n) in alvo]
         if not nomes:
             faltam.append(item)
         promos.append(dict(id='P%02d' % (len(promos) + 1), linha=linha, item=item, codigo=cod.strip(), cond_pagamento=cond.strip(),

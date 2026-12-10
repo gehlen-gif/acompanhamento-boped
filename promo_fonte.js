@@ -91,7 +91,7 @@
     });
     rows.sort((a, b) => b.score - a.score);
     const validade = (ctx.promos[0] && ctx.promos[0].validade) || '';
-    document.getElementById('po-note').textContent = `${ctx.promos[0].titulo || 'Promoções'}${validade ? ', preços válidos de ' + validade : ''}. Cada item em promoção foi cruzado com o histórico de compra (2025 e 2026) dos grupos de clientes de cada carteira. Recompra: o grupo já comprou o item e não compra há mais de 30 dias. Subgrupo: compra outro item do mesmo subgrupo, mas nunca este. Linha: compra a linha nos últimos 12 meses e não o subgrupo, mas ao menos 25% dos grupos que compram os mesmos subgrupos que ele também compram este. Quem comprou o item nos últimos 30 dias fica de fora. Pedido típico = quantidade mediana por pedido do grupo (no nível Linha, o primeiro pedido típico entre todos os grupos) x preço da promoção. A ordem usa o valor ponderado pela chance de fechar: Recompra 100% (70% se a última compra tem de 6 a 12 meses, 40% acima de 12 meses), Subgrupo 60%, Linha até 50%.`;
+    document.getElementById('po-note').textContent = `${ctx.promos[0].titulo || 'Promoções'}${validade ? ', preços válidos: ' + validade : ''}. Cada item em promoção foi cruzado com o histórico de compra (2025 e 2026) dos grupos de clientes de cada carteira. Recompra: o grupo já comprou o item e não compra há mais de 30 dias. Subgrupo: compra outro item do mesmo subgrupo, mas nunca este. Linha: compra a linha nos últimos 12 meses e não o subgrupo, mas ao menos 25% dos grupos que compram os mesmos subgrupos que ele também compram este. Quem comprou o item nos últimos 30 dias fica de fora. Pedido típico = quantidade mediana por pedido do grupo (no nível Linha, o primeiro pedido típico entre todos os grupos) x preço da promoção. A ordem usa o valor ponderado pela chance de fechar: Recompra 100% (70% se a última compra tem de 6 a 12 meses, 40% acima de 12 meses), Subgrupo 60%, Linha até 50%.`;
 
     // resumo por vendedor
     const porV = new Map();
@@ -147,7 +147,7 @@
     if ((p.aba || 'pedidos') === 'promocoes' && rows.length) {
       const tk = document.getElementById('takeaway');
       const v1 = vs[0];
-      tk.textContent = `${INT.format(rows.length)} grupos de clientes têm oportunidade nas promoções${validade ? ' de ' + validade : ''}, ${INT.format(rows.filter((r) => r.of.some((o) => o[1] === 1)).length)} deles para recomprar itens que já compraram.${vs.length > 1 ? ` Maior oportunidade: ${v1.v}, com ${INT.format(v1.rs.length)} grupos e ${BRL.format(v1.pot)} em pedidos típicos.` : ''} ` + tk.textContent;
+      tk.textContent = `${INT.format(rows.length)} grupos de clientes têm oportunidade nas promoções${validade ? ' (preços válidos: ' + validade + ')' : ''}, ${INT.format(rows.filter((r) => r.of.some((o) => o[1] === 1)).length)} deles para recomprar itens que já compraram.${vs.length > 1 ? ` Maior oportunidade: ${v1.v}, com ${INT.format(v1.rs.length)} grupos e ${BRL.format(v1.pot)} em pedidos típicos.` : ''} ` + tk.textContent;
     }
   };
 })();

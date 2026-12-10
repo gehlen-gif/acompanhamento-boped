@@ -2525,8 +2525,8 @@ function drawPromo(scope) {
   }));
   $('#pr-itens').textContent = prOk ? INT.format(new Set(promos.map((r) => r.item)).size) : '—';
   const pr0 = prOk && pr.data[0];
-  $('#pr-valid').textContent = pr0 && pr0.validade ? 'Preços válidos de ' + pr0.validade : '';
-  $('#pr-obs').textContent = pr0 ? `${pr0.titulo || 'Promoções do mês'}. Frete CIF.${pr0.validade ? ' Preços válidos de ' + pr0.validade + '.' : ''} Condição e segmento de cada item na tabela.` : 'Nenhuma promoção ativa.';
+  $('#pr-valid').textContent = pr0 && pr0.validade ? 'Preços válidos: ' + pr0.validade : '';
+  $('#pr-obs').textContent = pr0 ? `${pr0.titulo || 'Promoções do mês'}. Frete CIF.${pr0.validade ? ' Preços válidos: ' + pr0.validade + '.' : ''} Condição e segmento de cada item na tabela.` : 'Nenhuma promoção ativa.';
   if (!ok) return;
 
   const inScope = new Set(scope.map((r) => r.cod_grupo + '|' + r.vendedor));
