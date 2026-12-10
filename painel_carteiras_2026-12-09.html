@@ -1650,13 +1650,15 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font:14px var(--f
 <script>
 // Aba OrthoCare, parte em arquivo próprio (pedido do Yghor em 10/12/2026). No painel do Claude vira files/ortho.js; no
 // HTML autônomo (site e RCAs) entra no lugar de <script src="ortho.js">. Separado porque a página do painel do Claude
-// está no limite de 256 KB. Usa as funções e formatos globais do painel_fonte.html (el, $, BRL, INT, PCT, set, P, draw...).
+// está no limite de 256 KB. No painel do Claude cada script tem escopo próprio: as funções e formatos do painel_fonte.html
+// (el, $, BRL, INT, PCT, set, P, draw...) chegam em c.h, passados pelo drawOrtho.
 // (1) "Grupos de clientes" (Com venda / Pararam / Sem venda) com ordenação pelos títulos das colunas;
 // (2) "Maiores compradores de OrthoCare sem palmilhas": por time, por representante e por grupo de clientes.
 (function () {
   // estado da ordenação de cada tabela: 1º clique maior→menor (texto A→Z), 2º inverte
   const ORDO = { cli: { k: null, dir: -1, sit: null }, pt: { k: null, dir: -1 }, pv: { k: null, dir: -1 }, pg: { k: null, dir: -1 } };
   let built = false;
+  let el, $, BRL, INT, PCT, set, P, msTroca, msVal, marcaOrd, cmpOrd, med, oFaixa, O_FAIXAS, O_DIAS, dBR, sinal, pctTxt, statusPill, draw;
 
   function clicar(qual, th) {
     const o = ORDO[qual], k = th.dataset.ord, texto = th.dataset.tipo === 't';
@@ -1814,6 +1816,7 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font:14px var(--f
   }
 
   window.drawOrthoExtra = function (c) {
+    ({ el, $, BRL, INT, PCT, set, P, msTroca, msVal, marcaOrd, cmpOrd, med, oFaixa, O_FAIXAS, O_DIAS, dBR, sinal, pctTxt, statusPill, draw } = c.h);
     build();
     drawCli(c);
     drawPal(c);
@@ -2579,7 +2582,7 @@ function drawOrtho(scope, allGrupos) {
   }));
 
   // Grupos de clientes (com ordenação) e compradores sem palmilhas: ortho_fonte.js
-  if (window.drawOrthoExtra) window.drawOrthoExtra({ p, O, sit, ref, ano0, ano1, corte, comp, par, nun, buy, linhas });
+  if (window.drawOrthoExtra) window.drawOrthoExtra({ p, O, sit, ref, ano0, ano1, corte, comp, par, nun, buy, linhas, h: { el, $, BRL, INT, PCT, set, P, msTroca, msVal, marcaOrd, cmpOrd, med, oFaixa, O_FAIXAS, O_DIAS, dBR, sinal, pctTxt, statusPill, draw } });
   $('#regra-ortho').textContent = `Fonte: Histórico de Pedidos (Valor Total, líquido de cancelamentos e devoluções), subgrupos da linha ORTHO pela planilha de correlação item × subgrupo × linha. Cada cliente vai para o grupo de clientes e o vendedor da carteira de hoje; clientes fora das carteiras do time não entram. Um pedido é o conjunto de itens OrthoCare de um grupo de clientes no mesmo dia.`;
   if ((p.aba || 'pedidos') === 'ortho') {
     const s1 = subs[0];

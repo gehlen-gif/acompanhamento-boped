@@ -1,12 +1,14 @@
 // Aba OrthoCare, parte em arquivo próprio (pedido do Yghor em 10/12/2026). No painel do Claude vira files/ortho.js; no
 // HTML autônomo (site e RCAs) entra no lugar de <script src="ortho.js">. Separado porque a página do painel do Claude
-// está no limite de 256 KB. Usa as funções e formatos globais do painel_fonte.html (el, $, BRL, INT, PCT, set, P, draw...).
+// está no limite de 256 KB. No painel do Claude cada script tem escopo próprio: as funções e formatos do painel_fonte.html
+// (el, $, BRL, INT, PCT, set, P, draw...) chegam em c.h, passados pelo drawOrtho.
 // (1) "Grupos de clientes" (Com venda / Pararam / Sem venda) com ordenação pelos títulos das colunas;
 // (2) "Maiores compradores de OrthoCare sem palmilhas": por time, por representante e por grupo de clientes.
 (function () {
   // estado da ordenação de cada tabela: 1º clique maior→menor (texto A→Z), 2º inverte
   const ORDO = { cli: { k: null, dir: -1, sit: null }, pt: { k: null, dir: -1 }, pv: { k: null, dir: -1 }, pg: { k: null, dir: -1 } };
   let built = false;
+  let el, $, BRL, INT, PCT, set, P, msTroca, msVal, marcaOrd, cmpOrd, med, oFaixa, O_FAIXAS, O_DIAS, dBR, sinal, pctTxt, statusPill, draw;
 
   function clicar(qual, th) {
     const o = ORDO[qual], k = th.dataset.ord, texto = th.dataset.tipo === 't';
@@ -164,6 +166,7 @@
   }
 
   window.drawOrthoExtra = function (c) {
+    ({ el, $, BRL, INT, PCT, set, P, msTroca, msVal, marcaOrd, cmpOrd, med, oFaixa, O_FAIXAS, O_DIAS, dBR, sinal, pctTxt, statusPill, draw } = c.h);
     build();
     drawCli(c);
     drawPal(c);

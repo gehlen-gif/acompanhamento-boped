@@ -1599,7 +1599,7 @@ function drawOrtho(scope, allGrupos) {
   }));
 
   // Grupos de clientes (com ordenação) e compradores sem palmilhas: ortho_fonte.js
-  if (window.drawOrthoExtra) window.drawOrthoExtra({ p, O, sit, ref, ano0, ano1, corte, comp, par, nun, buy, linhas });
+  if (window.drawOrthoExtra) window.drawOrthoExtra({ p, O, sit, ref, ano0, ano1, corte, comp, par, nun, buy, linhas, h: { el, $, BRL, INT, PCT, set, P, msTroca, msVal, marcaOrd, cmpOrd, med, oFaixa, O_FAIXAS, O_DIAS, dBR, sinal, pctTxt, statusPill, draw } });
   $('#regra-ortho').textContent = `Fonte: Histórico de Pedidos (Valor Total, líquido de cancelamentos e devoluções), subgrupos da linha ORTHO pela planilha de correlação item × subgrupo × linha. Cada cliente vai para o grupo de clientes e o vendedor da carteira de hoje; clientes fora das carteiras do time não entram. Um pedido é o conjunto de itens OrthoCare de um grupo de clientes no mesmo dia.`;
   if ((p.aba || 'pedidos') === 'ortho') {
     const s1 = subs[0];
