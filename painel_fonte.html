@@ -193,7 +193,6 @@
   <nav class="tabs" role="tablist" aria-label="Partes do painel">
     <button type="button" role="tab" id="tab-btn-pedidos" data-aba="pedidos">Posição atual e Projeção do mês</button>
     <button type="button" role="tab" id="tab-btn-promocoes" data-aba="promocoes">Promoções do mês</button>
-    <button type="button" role="tab" id="tab-btn-estoque" data-aba="estoque">Estoque Potencial</button>
     <button type="button" role="tab" id="tab-btn-yoy" data-aba="yoy">Comparativo YoY</button>
     <button type="button" role="tab" id="tab-btn-hdet" data-aba="hdet">Histórico Detalhado</button>
     <button type="button" role="tab" id="tab-btn-historico" data-aba="historico">Status Clientes</button>
@@ -373,7 +372,7 @@
       <p class="note">Quantos grupos de clientes da carteira de cada vendedor já colocaram pedido no mês e quanto da meta já foi atingido. Mix é quantos subgrupos de itens diferentes o vendedor vendeu no mês (devolução não conta). Clique em um vendedor para filtrar; clique no título de uma coluna para ordenar do maior para o menor e de novo para inverter.</p>
       <div class="scroll">
         <table id="tab-cob" data-source="pedidos">
-          <thead><tr><th data-ord="v" data-tipo="t">Vendedor</th><th data-ord="time" data-tipo="t">Time</th><th class="n" data-ord="tot">Grupos de clientes</th><th class="n" data-ord="c">Com pedido</th><th class="n" data-ord="s">Sem pedido</th><th data-ord="cov">Cobertura</th><th class="n" data-ord="it">Itens</th><th class="n" data-ord="mix" title="Subgrupos de itens diferentes vendidos pelo vendedor no mês">Mix</th><th class="n" data-ord="val">Valor (- canc.)</th><th class="n" data-ord="meta">Meta</th><th data-ord="ating">Atingido</th><th class="n" data-ord="falta">Falta</th></tr></thead>
+          <thead><tr><th data-ord="v" data-tipo="t">Vendedor</th><th data-ord="time" data-tipo="t">Time</th><th class="n" data-ord="tot">Grupos de clientes</th><th class="n" data-ord="c">Com pedido</th><th class="n" data-ord="s">Sem pedido</th><th data-ord="cov">Cobertura</th><th class="n" data-ord="it">Itens</th><th class="n" data-ord="mix" title="Subgrupos de itens diferentes vendidos pelo vendedor no mês">Mix</th><th class="n" data-ord="val" title="Pedidos menos cancelamentos pelo representante do pedido, como no Qlik (no mês atual, sem linha); com período ou linha, compras da carteira">Valor (- canc.)</th><th class="n" data-ord="out" title="Pedidos digitados por outros vendedores nos grupos da carteira (entram nas compras da carteira, não no valor do vendedor)">Outros vend. na carteira</th><th class="n" data-ord="meta">Meta</th><th data-ord="ating">Atingido</th><th class="n" data-ord="falta">Falta</th></tr></thead>
           <tbody></tbody>
         </table>
       </div>
@@ -750,7 +749,6 @@
   </div>
 
   <div class="pane" id="hdet" hidden></div>
-  <div class="pane" id="estoque" hidden></div>
 
   <div class="pane" id="inativos">
   <section class="kpis" id="in-k"></section>
@@ -841,7 +839,6 @@
 </div>
 
 <script src="hdet.js"></script>
-<script src="estoque.js"></script>
 <script src="promo.js"></script>
 <script>
 const BRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
@@ -1115,6 +1112,8 @@ function draw() {
   document.querySelectorAll('#tema button').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.tema || null) === (p0.tema || null))));
   // Escala de Valor está inativa: um link antigo para ela abre Pedidos do mês
   if (p0.aba === 'escala') { set({ aba: null }); return; }
+  // Estoque Potencial foi removida em 10/12/2026: um link antigo para ela abre Pedidos do mês
+  if (p0.aba === 'estoque') { set({ aba: null }); return; }
   const aba = p0.aba || 'pedidos';
   drawAtualizacao();
   document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.aba === aba)));
@@ -1125,8 +1124,6 @@ function draw() {
   $('#contas').hidden = aba !== 'contas';
   $('#inativos').hidden = aba !== 'inativos';
   $('#hdet').hidden = aba !== 'hdet';
-  $('#estoque').hidden = aba !== 'estoque';
-  $('#tab-btn-estoque').hidden = !(window.temEstoque && window.temEstoque());
   ['#f-is', '#f-iv', '#f-iseg', '#f-iinad', '#f-icid', '#f-iresp'].forEach((x) => { $(x).closest('label').hidden = aba !== 'inativos'; });
   $('#saojoao').hidden = aba !== 'saojoao';
   $('#filtros').style.display = aba === 'saojoao' ? 'none' : '';
@@ -1294,7 +1291,6 @@ function draw() {
   drawInativos();
   // Histórico Detalhado (hdet_fonte.js): só desenha com a aba aberta
   if (aba === 'pedidos' && window.drawProjecao) window.drawProjecao({ p, rows, all, set, redraw: draw, BRL, BRLc, BRL2, INT, PCT, el, normNome, msVal, linhasSub, linCod, LINHAS_F, MACROS, dataBR });
-  if (aba === 'estoque' && window.drawEstoque) window.drawEstoque({ p, rows, all, set, redraw: draw, BRL, BRLc, BRL2, INT, PCT, el, dataBR });
   if (aba === 'hdet' && window.drawHistDet) window.drawHistDet({ p, rows, all, set, redraw: draw, BRL, BRLc, BRL2, INT, PCT, el, normNome, msVal, linhasSub, linCod, LINHAS_F, MACROS, dataBR });
 }
 
@@ -2042,6 +2038,10 @@ function drawPedidos(scope) {
   }
   const scoped = rows;
   const shown = scoped.filter((r) => !p.mes || r.situacao_mes === p.mes);
+  // vendas pelo representante do pedido (critério do Qlik), só no mês atual sem linha (26/11/2026)
+  let vrD = null; try { const x = dash.data('vendrep'); if (x && x.status === 'ok' && x.data && x.data.length) vrD = x.data; } catch (e) { vrD = null; }
+  const VR = vrD && !pr && !lin ? new Map(vrD.map((r) => [r.vendedor, r])) : null;
+  const semFG = VR && !msVal(p.uf).length && !msVal(p.status).length && !p.q && !p.mes;
   const uniqSum = (rs, f) => { const seen = new Map(); rs.forEach((r) => seen.set(r.grupo_pedido, Number(r[f]))); return d3.sum(Array.from(seen.values()), (v) => v); };
   const n = scoped.length || 1;
   const com = scoped.filter((r) => r.situacao_mes === 'Com pedido');
@@ -2052,13 +2052,33 @@ function drawPedidos(scope) {
   $('#p-com').textContent = INT.format(com.length); $('#p-com-s').textContent = PCT.format(com.length / n) + ' dos grupos de clientes';
   $('#p-sem').textContent = INT.format(sem.length); $('#p-sem-s').textContent = PCT.format(sem.length / n) + ' dos grupos de clientes';
   $('#p-canc').textContent = INT.format(canc.length); $('#p-canc-s').textContent = BRL.format(uniqSum(canc, 'valor_pedidos'));
-  $('#p-val').textContent = BRLc.format(uniqSum(scoped, 'valor_pedidos')); $('#p-val').title = BRL.format(uniqSum(scoped, 'valor_pedidos'));
-  $('#p-val-s').textContent = (pr ? 'Pedidos de ' + perTxt(pr) : 'Pedidos até ' + refTxt) + (lin ? ' · linha ' + p.linha : '');
+  const vendsEsc = Array.from(new Set(scoped.map((r) => r.vendedor)));
+  const soVend = semFG && (msVal(p.vendedor).length > 0 || vendsEsc.length === 1);
+  const vrEsc = soVend ? vendsEsc.map((v) => VR.get(v)).filter(Boolean) : [];
+  const vQ = d3.sum(vrEsc, (r) => r.valor_qlik), vOut = d3.sum(vrEsc, (r) => r.outros_carteira), vCart = uniqSum(scoped, 'valor_pedidos');
+  if (soVend && vrEsc.length) {
+    $('#p-val').textContent = BRLc.format(vQ); $('#p-val').title = BRL.format(vQ) + ' pelo representante do pedido (como no Qlik)';
+    $('#p-val-s').textContent = `Pelo vendedor do pedido, até ${refTxt} · carteira comprou ${BRL.format(vCart)}` + (Math.abs(vOut) >= 1 ? ` (${BRL.format(vOut)} de outros vendedores)` : '');
+  } else {
+    $('#p-val').textContent = BRLc.format(vCart); $('#p-val').title = BRL.format(vCart);
+    $('#p-val-s').textContent = (pr ? 'Pedidos de ' + perTxt(pr) : 'Pedidos até ' + refTxt) + (lin ? ' · linha ' + p.linha : '') + (VR || vrD ? ' · compras da carteira' : '');
+  }
   $('#p-itens').textContent = INT.format(uniqSum(scoped, 'qt_itens_pedido')); $('#p-itens-s').textContent = 'Líquido de cancelamentos';
   if ((p.aba || 'pedidos') === 'pedidos') {
     $('#takeaway').textContent = scoped.length
       ? `${pr ? 'Pedidos de ' + perTxt(pr) : `Pedidos de ${MES_NOME[+ref.slice(5, 7) - 1]} até ${refTxt}`}${lin ? ', linha ' + p.linha : ''}: ${INT.format(com.length)} de ${INT.format(scoped.length)} grupos de clientes já compraram (${PCT.format(com.length / n)}), somando ${BRL.format(uniqSum(scoped, 'valor_pedidos'))}. ${INT.format(sem.length)} ainda não colocaram pedido.`
       : 'Nenhum grupo de clientes com esses filtros.';
+    if (soVend && vrEsc.length && scoped.length) {
+      const outM = new Map(); vrEsc.forEach((r) => (r.outros_reps || []).forEach(([k, v]) => outM.set(k, (outM.get(k) || 0) + v)));
+      const outN = Array.from(outM).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 3);
+      const nomeT = (k) => k.toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase());
+      const fora = d3.sum(vrEsc, (r) => r.fora_carteira);
+      $('#takeaway').textContent = `Pedidos de ${MES_NOME[+ref.slice(5, 7) - 1]} até ${refTxt}: vendas de ${BRL.format(vQ)} pelo representante do pedido (como no Qlik). ` +
+        `${INT.format(com.length)} de ${INT.format(scoped.length)} grupos de clientes da carteira já compraram (${PCT.format(com.length / n)}), somando ${BRL.format(vCart)}` +
+        (Math.abs(vOut) >= 1 ? `, dos quais ${BRL.format(vOut)} digitados por outros vendedores${outN.length ? ' (' + outN.map(([k, v]) => nomeT(k) + ' ' + BRL.format(v)).join(', ') + ')' : ''}` : '') + '.' +
+        (Math.abs(fora) >= 1 ? ` As vendas dele incluem ${fora < 0 ? BRL.format(-fora) + ' de cancelamentos' : BRL.format(fora) + ' de pedidos'} em grupos de outras carteiras ou fora do BOPED.` : '') +
+        ` ${INT.format(sem.length)} grupos ainda não colocaram pedido.`;
+    }
   }
 
   // META: realizado = pedidos do mês da carteira toda (filtros não reduzem)
@@ -2073,6 +2093,7 @@ function drawPedidos(scope) {
   const mPer = pr ? somaPeriodo(pr.de, pr.ate) : null;
   const valorDe = (r) => (mPer ? ((mPer.get(r.cod_grupo + '|' + r.vendedor) || {}).v || 0) : Number(r.valor_pedidos));
   const realV = new Map(d3.groups(d.data, (r) => r.vendedor).map(([v, rs]) => [v, d3.sum(Array.from(new Map(rs.map((r) => [r.grupo_pedido, valorDe(r)])).values()), (x) => x)]));
+  if (VR) VR.forEach((r, v) => realV.set(v, Number(r.valor_qlik)));
   const du = diasUteis(pr ? pr.ate : ref);
   const ritmo = du.total ? du.passados / du.total : 0;
   const metaTot = d3.sum(metas, (r) => r.meta);
@@ -2114,10 +2135,11 @@ function drawPedidos(scope) {
   const byV = d3.groups(scoped, (r) => r.vendedor).map(([v, rs]) => {
     const c = rs.filter((r) => r.situacao_mes === 'Com pedido').length;
     const mt = metaV.get(v), meta = mt && mt.meta > 0 ? mt.meta : null, real = realV.get(v) || 0;
-    return { v, time: rs[0].time, tot: rs.length, c, s: rs.filter((r) => r.situacao_mes === 'Sem pedido').length, it: uniqSum(rs, 'qt_itens_pedido'), mix: new Set(rs.flatMap((r) => r.subs_mes || [])).size, val: uniqSum(rs, 'valor_pedidos'),
+    return { v, time: rs[0].time, tot: rs.length, c, s: rs.filter((r) => r.situacao_mes === 'Sem pedido').length, it: uniqSum(rs, 'qt_itens_pedido'), mix: new Set(rs.flatMap((r) => r.subs_mes || [])).size, val: semFG && VR.get(v) ? Number(VR.get(v).valor_qlik) : uniqSum(rs, 'valor_pedidos'), out: semFG && VR.get(v) ? Number(VR.get(v).outros_carteira) : null, outR: semFG && VR.get(v) ? VR.get(v).outros_reps : null,
       cov: c / rs.length, meta, ating: meta ? real / meta : null, falta: meta ? Math.max(meta - real, 0) : null };
   }).sort(ORD.cob.k ? cmpOrd(ORD.cob) : ((a, b) => b.val - a.val));
   marcaOrd('#tab-cob', ORD.cob);
+  document.querySelectorAll('#tab-cob th[data-ord="out"]').forEach((th) => { th.style.display = VR ? '' : 'none'; });
   $('#tab-cob tbody').replaceChildren(...byV.map((o) => {
     const tr = el('tr'); tr.dataset.v = o.v;
     if (msVal(p.vendedor).includes(o.v)) tr.className = 'on';
@@ -2125,7 +2147,10 @@ function drawPedidos(scope) {
     const cv = el('td'); const box = el('div', 'cov'); box.append(el('span', null, PCT.format(o.c / o.tot)));
     const tk = el('div', 'track'); const fl = el('div', 'fill'); fl.style.width = (o.c / o.tot * 100) + '%'; tk.append(fl); box.append(tk); cv.append(box);
     const mt = metaV.get(o.v);
-    tr.append(cv, el('td', 'n', INT.format(o.it)), el('td', 'n', INT.format(o.mix)), el('td', 'n', BRL.format(o.val)));
+    const oc = el('td', 'n' + (o.out == null || Math.abs(o.out) < 1 ? ' note' : ''), o.out == null ? '—' : Math.abs(o.out) < 1 ? '—' : BRL.format(o.out));
+    if (o.outR && o.outR.length) oc.title = o.outR.map(([k, v]) => k + ': ' + BRL.format(v)).join('\n');
+    if (!VR) oc.style.display = 'none';
+    tr.append(cv, el('td', 'n', INT.format(o.it)), el('td', 'n', INT.format(o.mix)), el('td', 'n', BRL.format(o.val)), oc);
     if (mt && mt.meta > 0) {
       const real = realV.get(o.v) || 0;
       tr.append(el('td', 'n', BRL.format(mt.meta)), metaCell(real, mt.meta, ritmo), el('td', 'n', BRL.format(Math.max(mt.meta - real, 0))));
@@ -2134,6 +2159,14 @@ function drawPedidos(scope) {
   }));
 
   const pill = (r) => { const s = el('span', 'pill ' + (r.situacao_mes === 'Cancelamento' ? 'bad' : 'ok'), r.situacao_mes); return s; };
+  const vcell = (r) => {
+    const td = el('td', 'n', BRL.format(r.valor_pedidos));
+    if (VR && r.valor_outros && Math.abs(r.valor_outros) >= 1) {
+      td.append(el('div', 'note', BRL.format(r.valor_outros) + ' de outro vendedor'));
+      td.title = (r.outros_reps || []).map(([k, v]) => k + ': ' + BRL.format(v)).join('\n');
+    }
+    return td;
+  };
   const comRows = shown.filter((r) => r.situacao_mes !== 'Sem pedido')
     .sort(ORD.com.k ? cmpOrd(ORD.com) : ((a, b) => b.valor_pedidos - a.valor_pedidos));
   marcaOrd('#tab-com', ORD.com);
@@ -2143,7 +2176,7 @@ function drawPedidos(scope) {
     const nm = el('td', null, r.grupo);
     if (r.nome_compartilhado === 'Sim') { nm.append(' '); nm.append(el('span', 'pill warn', 'compartilhado')); }
     const st = el('td'); st.append(pill(r));
-    tr.append(nm, el('td', null, r.cod_grupo), el('td', null, r.vendedor), st, el('td', 'n', INT.format(r.qt_itens_pedido)), el('td', 'n', BRL.format(r.valor_pedidos)), el('td', 'n', INT.format(r.mix_mes || 0)), el('td', 'n', mixTxt(r.mix_medio_ano)), el('td', 'n', r.pedidos_pendentes == null ? '—' : BRL.format(r.pedidos_pendentes)));
+    tr.append(nm, el('td', null, r.cod_grupo), el('td', null, r.vendedor), st, el('td', 'n', INT.format(r.qt_itens_pedido)), vcell(r), el('td', 'n', INT.format(r.mix_mes || 0)), el('td', 'n', mixTxt(r.mix_medio_ano)), el('td', 'n', r.pedidos_pendentes == null ? '—' : BRL.format(r.pedidos_pendentes)));
     return tr;
   }));
   const semRows = shown.filter((r) => r.situacao_mes === 'Sem pedido')
