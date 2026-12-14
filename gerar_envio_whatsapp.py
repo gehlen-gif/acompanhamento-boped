@@ -119,6 +119,9 @@ def ranking_jpg(dia):
     out = []
     for time in ('behikes', 'boinas'):
         f = HERE / 'rankings' / f'ranking_alta_atividade_{time}_{dia}.png'
+        per = sorted((HERE / 'rankings').glob(f'ranking_alta_atividade_{time}_*_a_{dia}.png'))
+        if per:  # ranking de período (--de/--ate) terminando no dia tem preferência (14/12/2026: sexta a domingo)
+            f = per[0]
         if not f.exists():
             continue
         im = Image.open(f).convert('RGB')
