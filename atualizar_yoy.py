@@ -6,6 +6,7 @@ vendido em dois recortes comparáveis, cortados na mesma data do calendário:
 - mtd: 1º do mês até a data de referência, nos dois anos.
 As vendas do ano anterior são atribuídas pela carteira atual (cliente -> grupo -> vendedor).
 """
+from ref_anterior import ref_anterior
 import json
 from pathlib import Path
 
@@ -94,7 +95,7 @@ def main(h, data_ref):
     clientes = json.loads((DADOS / 'carteiras_clientes.json').read_text(encoding='utf-8'))
     cli = pd.DataFrame(clientes)[['cod_cliente', 'cod_grupo', 'vendedor']].drop_duplicates()
     ref = pd.Timestamp(data_ref)
-    ref_ant = ref - pd.DateOffset(years=1)
+    ref_ant = ref_anterior(ref)
     a1, a0 = ref.year, ref_ant.year
     h = h.merge(cli, on='cod_cliente', how='inner')
     h['subgrupo'] = h['Sub Grupo'].fillna('(sem subgrupo)').astype(str).str.strip()

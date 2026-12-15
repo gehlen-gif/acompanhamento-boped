@@ -11,6 +11,7 @@ por subgrupo, da carteira inteira de cada time, para a curva ABC.
 Peças (subgrupo da linha PEÇA ou item PEÇA na correlação) entram todas no subgrupo "PEÇAS E ACESSÓRIOS".
 As vendas mês a mês da aba saem de diario.json.
 """
+from ref_anterior import ref_anterior
 import json
 from pathlib import Path
 
@@ -34,7 +35,7 @@ def main(hist, data_ref):
     h['k'] = h['cod_grupo'].astype(str) + '|' + h['vendedor']
     ini = h['Data'].min().normalize()
     ano = ref.year
-    ref0 = ref - pd.DateOffset(years=1)
+    ref0 = ref_anterior(ref)
     h['ano'] = h['Data'].dt.year
     q1 = h[h.ano == ano].groupby(['k', 'item']).q.sum()
     q0 = h[(h.ano == ano - 1) & (h['Data'] <= ref0)].groupby(['k', 'item']).q.sum()

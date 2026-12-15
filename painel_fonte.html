@@ -1513,7 +1513,7 @@ function drawOrtho(scope, allGrupos) {
   const a1 = sum(buy, 'a1'), a0 = sum(buy, 'a0'), m = sum(buy, 'm'), fat = d3.sum(scope, (r) => r.faturamento);
   $('#o-per').textContent = `Vendas da linha ORTHO (OrthoCare) desde ${dBR(O.inicio)}, primeira venda no histórico, até ${dBR(ref)}. "Comprando" é quem comprou OrthoCare nos últimos ${O_DIAS} dias (desde ${dBR(corte)}); "Pararam" já compraram, mas não desde então.`;
   $('#o-ano').textContent = BRLc.format(a1); $('#o-ano').title = BRL.format(a1);
-  $('#o-ano-s').textContent = `${pctTxt(a0, a1)} sobre ${BRL.format(a0)} no mesmo período de ${pr ? pr.ate0.slice(0, 4) : ano0}`;
+  $('#o-ano-s').textContent = `${pctTxt(a0, a1)} sobre ${BRL.format(a0)} ${perAnt(pr ? pr.ate0 : refA)}`;
   $('#o-mes').textContent = BRLc.format(m); $('#o-mes').title = BRL.format(m);
   $('#o-mes-s').textContent = `${INT.format(buy.filter((x) => x.o.m > 0).length)} grupos compraram no mês`;
   $('#o-part').textContent = fat > 0 ? PCT.format(a1 / fat) : '—';
@@ -1590,7 +1590,7 @@ function drawOrtho(scope, allGrupos) {
   const subs = d3.groups(ys, (r) => r.s).map(([k, xs]) => ({ k, a0: d3.sum(xs, (r) => r.a0 || 0), a1: d3.sum(xs, (r) => r.a1 || 0), q1: d3.sum(xs, (r) => r.q1 || 0), g: new Set(xs.filter((r) => (r.a1 || 0) > 0).map((r) => r.g + '|' + r.v)).size }))
     .filter((o) => o.a0 || o.a1).sort((a, b) => b.a1 - a.a1);
   const pIdx = new Map(O.subs.map((s, i) => [s, O.preco[i]]));
-  $('#o-subs-note').textContent = `${INT.format(subs.length)} subgrupos com venda nos grupos de clientes do filtro, comparando o acumulado do ano com o mesmo período de ${ano0}. "Nos pedidos": em quantos pedidos de OrthoCare o subgrupo aparece.`;
+  $('#o-subs-note').textContent = `${INT.format(subs.length)} subgrupos com venda nos grupos de clientes do filtro, comparando o acumulado do ano com o ano anterior (${perAnt(refA)}). "Nos pedidos": em quantos pedidos de OrthoCare o subgrupo aparece.`;
   $('#tab-osubs tbody').replaceChildren(...subs.map((o) => {
     const tr = el('tr');
     tr.append(el('td', null, o.k), el('td', 'n', BRL.format(o.a0)), el('td', 'n', BRL.format(o.a1)), el('td', 'n ' + sinal(o.a1 - o.a0), SBRL(o.a1 - o.a0)), el('td', 'n ' + sinal(o.a1 - o.a0), pctTxt(o.a0, o.a1)),
@@ -1653,7 +1653,7 @@ function drawSaoJoao() {
   const segA1 = d3.sum(S.segmento.slice(1), (g) => g.a1), segA0 = d3.sum(S.segmento.slice(1), (g) => g.a0);
   $('#sj-l1').textContent = `Sell in ${ano1}`; $('#sj-l0').textContent = `Sell in ${ano0} (ano fechado)`;
   $('#sj-a1').textContent = BRLc.format(lin1); $('#sj-a1').title = BRL.format(lin1);
-  $('#sj-a1-s').textContent = `${pctTxt(lin0, lin1)} sobre ${BRL.format(lin0)} no mesmo período · redes do segmento: ${pctTxt(segA0, segA1)}`;
+  $('#sj-a1-s').textContent = `${pctTxt(lin0, lin1)} sobre ${BRL.format(lin0)} ${perAnt(refA)} · redes do segmento: ${pctTxt(segA0, segA1)}`;
   $('#sj-a0').textContent = BRLc.format(S.ano_ant_total); $('#sj-a0').title = BRL.format(S.ano_ant_total);
   $('#sj-a0-s').textContent = `${BRL.format(S.sj12)} nos últimos 12 meses`;
   const est = uf ? S.estados.find((e) => e.uf === uf) : null;
@@ -1806,6 +1806,8 @@ function diario() {
 }
 const isoDia = (n) => new Date(DIA.t0 + n * 864e5).toISOString().slice(0, 10);
 const diaN = (iso) => Math.round((Date.parse(iso + 'T00:00:00Z') - DIA.t0) / 864e5);
+// texto do corte do ano anterior: em dezembro vai até 31/12 (reta final do ano, Yghor 15/12/2026)
+const perAnt = (iso0) => (iso0 || '').slice(5) === '12-31' ? 'em ' + iso0.slice(0, 4) + ' até 31/12' : 'no mesmo período de ' + (iso0 || '').slice(0, 4);
 const anoAntes = (iso) => { const y = +iso.slice(0, 4) - 1, md = iso.slice(5); return md === '02-29' ? y + '-02-28' : y + '-' + md; };
 function periodo(p) {
   if (!p.de && !p.ate) return null;
@@ -1813,7 +1815,8 @@ function periodo(p) {
   if (!D) return null;
   let de = p.de || D.ini, ate = p.ate || D.fim;
   if (de > ate) [de, ate] = [ate, de];
-  return { de, ate, de0: anoAntes(de), ate0: anoAntes(ate) };
+  // reta final do ano (Yghor, 15/12/2026): período que termina em dezembro compara até 31/12 do ano anterior
+  return { de, ate, de0: anoAntes(de), ate0: ate.slice(5, 7) === '12' ? (+ate.slice(0, 4) - 1) + '-12-31' : anoAntes(ate) };
 }
 // soma por "cod_grupo|vendedor" -> { v, q, s: Map(subgrupo -> { v, q }) } no intervalo
 function somaPeriodo(de, ate, lin) {
@@ -2189,8 +2192,8 @@ function drawYoy(scope, allGrupos) {
   const dm = (iso) => iso.slice(8, 10) + '/' + iso.slice(5, 7);
   const ini = per === 'ytd' ? '01/01' : '01/' + ref.slice(5, 7);
   const k0 = per === 'mtd' ? 'm0' : 'a0', k1 = per === 'mtd' ? 'm1' : 'a1';
-  $('#y-per').textContent = pr ? `Período De / Até: ${perTxt(pr)} contra ${dBR(pr.de0)} a ${dBR(pr.ate0)}, o mesmo intervalo do ano anterior. Clique em "Mês atual" ou em um dos botões para voltar.`
-    : `${ini} a ${dm(ref)}/${ano1} contra ${ini} a ${dm(refA)}/${ano0}, cortados no mesmo dia do calendário.`;
+  $('#y-per').textContent = pr ? `Período De / Até: ${perTxt(pr)} contra ${dBR(pr.de0)} a ${dBR(pr.ate0)}, ${pr.ate0.slice(5) === '12-31' && pr.ate.slice(5) !== '12-31' ? 'até o fim do ano anterior (reta final do ano)' : 'o mesmo intervalo do ano anterior'}. Clique em "Mês atual" ou em um dos botões para voltar.`
+    : `${ini} a ${dm(ref)}/${ano1} contra ${ini} a ${dm(refA)}/${ano0}, ${refA.slice(5) === '12-31' && ref.slice(5) !== '12-31' ? 'dezembro e ano anterior inteiros (reta final do ano)' : 'cortados no mesmo dia do calendário'}.`;
   if (linCod(p)) $('#y-per').textContent += ` Só a linha ${p.linha}; peças ficam de fora.`;
   document.querySelectorAll('#yoy th.y0').forEach((t) => { t.textContent = ano0; });
   document.querySelectorAll('#yoy th.y1').forEach((t) => { t.textContent = ano1; });
@@ -2454,14 +2457,14 @@ function drawContas() {
     const top = sel[0];
     const caindo = sel.filter((c) => sitConta(c)[0] === 'Caindo').sort((a, b) => (a.vendas_ano - a.vendas_ano_ant) - (b.vendas_ano - b.vendas_ano_ant))[0];
     $('#takeaway').textContent = sel.length
-      ? `${INT.format(sel.length)} principais contas venderam ${BRL.format(v1)} em ${y1} até ${refTxt}, ${pctTxt(v0, v1)} sobre o mesmo período de ${y0}. ${INT.format(up.length)} estão crescendo.` +
+      ? `${INT.format(sel.length)} principais contas venderam ${BRL.format(v1)} em ${y1} até ${refTxt}, ${pctTxt(v0, v1)} sobre ${y0}${(head.data_ref_ant || '').slice(5) === '12-31' ? ' até 31/12' : ' no mesmo período'}. ${INT.format(up.length)} estão crescendo.` +
         (top ? ` Maior conta: ${top.conta} (${BRL.format(top.vendas_ano)}).` : '') + (caindo ? ` Maior queda: ${caindo.conta} (${SBRL(caindo.vendas_ano - caindo.vendas_ano_ant)}).` : '')
       : 'Nenhuma conta com esses filtros.';
   }
   drawMapa(all, sel, p);
   // região
   const regs = REGIOES.map((r) => { const rs = sel.filter((c) => c.regiao === r); return { r, rs, a1: d3.sum(rs, (c) => c.vendas_ano), a0: d3.sum(rs, (c) => c.vendas_ano_ant) }; }).filter((o) => o.rs.length);
-  $('#c-reg-note').textContent = `Vendas do ano até ${refTxt} contra o mesmo período de ${y0}.`;
+  $('#c-reg-note').textContent = `Vendas do ano até ${refTxt} contra ${y0}${(head.data_ref_ant || '').slice(5) === '12-31' ? ' até 31/12' : ' no mesmo período'}.`;
   $('#tab-creg tbody').replaceChildren(...regs.map((o) => {
     const tr = el('tr'); tr.dataset.reg = o.r; if (p.cregiao === o.r) tr.className = 'on';
     const nm = el('td'); const sw = el('span', 'sw'); sw.style.background = REG_COR[o.r]; nm.append(sw, o.r);

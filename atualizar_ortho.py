@@ -8,6 +8,7 @@ Estrutura (chaves curtas, valores zerados omitidos):
 - cestas: pedidos ORTHO (grupo + dia) para montar o mix sugerido: [índice do grupo, valor, [[índice do subgrupo, valor, qtd], ...]]
 - subs: subgrupos ORTHO; preco: preço unitário mediano dos últimos 12 meses por subgrupo
 """
+from ref_anterior import ref_anterior
 import json
 from pathlib import Path
 
@@ -24,7 +25,7 @@ def main(h, data_ref):
     clientes = json.loads((DADOS / 'carteiras_clientes.json').read_text(encoding='utf-8'))
     cli = pd.DataFrame(clientes)[['cod_cliente', 'cod_grupo', 'vendedor']].drop_duplicates()
     ref = pd.Timestamp(data_ref)
-    ref_ant = ref - pd.DateOffset(years=1)
+    ref_ant = ref_anterior(ref)
     linhas = linha_por_subgrupo(h)
     h = h.copy()
     h['subgrupo'] = h['Sub Grupo'].fillna('(sem subgrupo)').astype(str).str.strip()
