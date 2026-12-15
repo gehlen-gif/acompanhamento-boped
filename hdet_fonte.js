@@ -67,8 +67,8 @@
   <div class="hd-acc" id="hd-a-acc"></div>
 </section>
 <div class="grid">
-  <section class="card"><h2>Grupos que mais cresceram</h2><p class="note">Acumulado do ano contra o mesmo período do ano anterior, dentro dos filtros. Clique para analisar o grupo.</p><div class="scroll"><table><thead><tr><th>Grupo de cliente</th><th class="n">Ano anterior</th><th class="n">Ano atual</th><th class="n">Diferença</th></tr></thead><tbody id="hd-up"></tbody></table></div></section>
-  <section class="card"><h2>Grupos que mais caíram</h2><p class="note">Acumulado do ano contra o mesmo período do ano anterior, dentro dos filtros. Clique para analisar o grupo.</p><div class="scroll"><table><thead><tr><th>Grupo de cliente</th><th class="n">Ano anterior</th><th class="n">Ano atual</th><th class="n">Diferença</th></tr></thead><tbody id="hd-dn"></tbody></table></div></section>
+  <section class="card"><h2>Grupos que mais cresceram</h2><p class="note">Acumulado do ano contra o ano anterior (em dezembro, contra o ano anterior inteiro, até 31/12), dentro dos filtros. Clique para analisar o grupo.</p><div class="scroll"><table><thead><tr><th>Grupo de cliente</th><th class="n">Ano anterior</th><th class="n">Ano atual</th><th class="n">Diferença</th></tr></thead><tbody id="hd-up"></tbody></table></div></section>
+  <section class="card"><h2>Grupos que mais caíram</h2><p class="note">Acumulado do ano contra o ano anterior (em dezembro, contra o ano anterior inteiro, até 31/12), dentro dos filtros. Clique para analisar o grupo.</p><div class="scroll"><table><thead><tr><th>Grupo de cliente</th><th class="n">Ano anterior</th><th class="n">Ano atual</th><th class="n">Diferença</th></tr></thead><tbody id="hd-dn"></tbody></table></div></section>
 </div>
 <section class="card">
   <h2>Grupos de cliente: mês a mês</h2>
@@ -127,12 +127,13 @@
     const t0 = Date.parse(D.ini + 'T00:00:00Z'), ref = D.fim, y1 = +ref.slice(0, 4), y0 = y1 - 1, rm = +ref.slice(5, 7) - 1, rd = +ref.slice(8, 10);
     const nd = Math.round((Date.parse(ref + 'T00:00:00Z') - t0) / 864e5) + 1;
     const slot = new Int16Array(nd), ytd0 = new Uint8Array(nd), c0 = new Uint8Array(nd), wk = new Int8Array(nd);
-    const mdRef = ref.slice(5);
+    // reta final do ano (Yghor, 15/12/2026): em dezembro, o ano anterior vai até 31/12 (mês e ano inteiros)
+    const fimAno = rm === 11 && rd < 31, mdRef = fimAno ? '12-31' : ref.slice(5), rdC = fimAno ? 31 : rd;
     for (let d = 0; d < nd; d++) {
       const s = new Date(t0 + d * 864e5).toISOString(), y = +s.slice(0, 4), m = +s.slice(5, 7) - 1, day = +s.slice(8, 10);
       slot[d] = y === y0 ? m : y === y1 ? 12 + m : -1;
       ytd0[d] = y === y0 && s.slice(5, 10) <= mdRef ? 1 : 0;
-      c0[d] = y === y0 && m === rm && day <= rd ? 1 : 0;
+      c0[d] = y === y0 && m === rm && day <= rdC ? 1 : 0;
       wk[d] = y === y1 && m === rm ? Math.min(4, Math.floor((day - 1) / 7)) : -1;
     }
     const linS = D.subs.map((s) => ls[s] || 'OUTROS');
@@ -151,7 +152,7 @@
     }
     const gi = new Map(D.gs.map((k, i) => [k, i]));
     const porCg = new Map(); D.gs.forEach((k, i) => { const cg = k.split('|')[0]; if (!porCg.has(cg)) porCg.set(cg, []); porCg.get(cg).push(i); });
-    cache = { src: D, ls, D, K, gi, porCg, linS, ref, y0, y1, rm, rd, diasMes: new Date(Date.UTC(y1, rm + 1, 0)).getUTCDate() };
+    cache = { src: D, ls, D, K, gi, porCg, linS, ref, y0, y1, rm, rd, fimAno, diasMes: new Date(Date.UTC(y1, rm + 1, 0)).getUTCDate() };
     return cache;
   }
   function serie(B, idx, lin) {
@@ -206,7 +207,7 @@
       hit.addEventListener('mousemove', (e) => {
         tip.hidden = false;
         tip.replaceChildren(el('b', null, MESL[i]), el('br'), `${B.y0}: ${C.BRL.format(a0[i])}`, el('br'));
-        if (i === B.rm) tip.append(`${B.y0} até o dia ${B.rd}: ${C.BRL.format(s.c0)}`, el('br'));
+        if (i === B.rm && !B.fimAno) tip.append(`${B.y0} até o dia ${B.rd}: ${C.BRL.format(s.c0)}`, el('br'));
         tip.append(fut ? `${B.y1}: —` : `${B.y1}${i === B.rm ? ' (até ' + C.dataBR(B.ref) + ')' : ''}: ${C.BRL.format(a1[i])}${vv != null ? ' (' + pctTxt(vv) + ')' : ''}`);
         const r = box.getBoundingClientRect();
         let x = e.clientX - r.left + 12; if (x > r.width - 220) x = Math.max(0, x - 240);
@@ -221,9 +222,9 @@
     const card = (a, b, c, cls) => { const d = el('div'); d.append(el('span', 'note', a), el('b', cls, b), el('span', 'note', c)); return d; };
     box.replaceChildren(
       card(`Acumulado ${B.y1}`, C.BRLc.format(s.y1), `1º/jan a ${C.dataBR(B.ref)}`),
-      card(`Mesmo período ${B.y0}`, C.BRLc.format(s.y0), `1º/jan a ${C.dataBR(B.ref).slice(0, 6)}${B.y0}`),
+      card(B.fimAno ? `${B.y0} inteiro` : `Mesmo período ${B.y0}`, C.BRLc.format(s.y0), `1º/jan a ${B.fimAno ? '31/12/' : C.dataBR(B.ref).slice(0, 6)}${B.y0}`),
       card(dif >= 0 ? 'Acima do ano anterior' : 'Abaixo do ano anterior', pctTxt(v), (dif >= 0 ? '+' : '') + C.BRLc.format(dif), dif >= 0 ? 'up' : 'down'),
-      card(`${MESL[B.rm]} até o dia ${B.rd}`, C.BRLc.format(s.m[12 + B.rm]), `${B.y0}: ${C.BRLc.format(s.c0)} (${pctTxt(fmtVar(s.c0, s.m[12 + B.rm]))})`));
+      card(`${MESL[B.rm]} até o dia ${B.rd}`, C.BRLc.format(s.m[12 + B.rm]), `${B.y0}${B.fimAno ? ' (mês inteiro)' : ''}: ${C.BRLc.format(s.c0)} (${pctTxt(fmtVar(s.c0, s.m[12 + B.rm]))})`));
   }
 
   function nomeEscopo(p) {
@@ -377,7 +378,7 @@
     const idxE = []; C.rows.forEach((r) => { const i = B.gi.get(r.cod_grupo + '|' + r.vendedor); if (i != null) idxE.push(i); });
     const sE = serie(B, idxE, lin), nomeE = nomeEscopo(p);
     $('#hd-a-t').textContent = `Venda mês a mês: ${B.y0} x ${B.y1}`;
-    $('#hd-a-s').textContent = `${nomeE}. Pedidos − cancelamentos da carteira de hoje (${C.INT.format(new Set(C.rows.map((r) => r.cod_grupo)).size)} grupos). * ${MESL[B.rm]} até ${C.dataBR(B.ref)}; a variação do mês compara com o mesmo intervalo de ${B.y0}.`;
+    $('#hd-a-s').textContent = `${nomeE}. Pedidos − cancelamentos da carteira de hoje (${C.INT.format(new Set(C.rows.map((r) => r.cod_grupo)).size)} grupos). * ${MESL[B.rm]} até ${C.dataBR(B.ref)}; a variação do mês compara com ${B.fimAno ? `${MESL[B.rm]} inteiro de ${B.y0} (até 31/12, reta final do ano)` : `o mesmo intervalo de ${B.y0}`}.`;
     chart($('#hd-a'), sE, B, nomeE); acc($('#hd-a-acc'), sE, B);
     // crescem / caem (por código de grupo dentro do escopo)
     const porG = new Map();
@@ -408,7 +409,7 @@
       idx.forEach((i) => { const k = B.K.get(i); if (!k) return; for (const l in k.L) { const x = t[l] || (t[l] = { y1: 0, y0: 0 }); x.y1 += k.L[l].y1; x.y0 += k.L[l].y0; T1 += k.L[l].y1; T0 += k.L[l].y0; } });
       const box = el('div'); box.append(el('h3', null, titulo));
       const tab = el('table'), th = el('thead'), tb = el('tbody');
-      const hr = el('tr'); cabec(hr, 'l', [['Linha', 'nome', 't'], [String(B.y1), 'y1', null, 'n'], ['% do total', 's1', null, 'n'], [`${B.y0} mesmo período`, 'y0', null, 'n'], ['% do total', 's0', null, 'n'], ['Variação', 'vv', null, 'n']]); th.append(hr);
+      const hr = el('tr'); cabec(hr, 'l', [['Linha', 'nome', 't'], [String(B.y1), 'y1', null, 'n'], ['% do total', 's1', null, 'n'], [B.fimAno ? `${B.y0} inteiro` : `${B.y0} mesmo período`, 'y0', null, 'n'], ['% do total', 's0', null, 'n'], ['Variação', 'vv', null, 'n']]); th.append(hr);
       const LL = LORD.filter((l) => t[l]).map((l) => ({ l, nome: LNOME[l], y1: t[l].y1, y0: t[l].y0, s1: T1 ? t[l].y1 / T1 : null, s0: T0 ? t[l].y0 / T0 : null, vv: fmtVar(t[l].y0, t[l].y1) }));
       ordena(LL, 'l').forEach(({ l, vv }) => {
         const x = t[l], tr = el('tr'); tr.dataset.l = l; if (C.linCod(p) === l) tr.classList.add('on');
@@ -418,7 +419,7 @@
       const tf = el('tr'); tf.append(el('td', null, 'Total'), el('td', 'n', C.BRL.format(T1)), el('td', 'n', '100%'), el('td', 'n', C.BRL.format(T0)), el('td', 'n', '100%'), el('td', 'n', pctTxt(fmtVar(T0, T1)))); tb.append(tf);
       tab.append(th, tb); const sc = el('div', 'scroll'); sc.append(tab); box.append(sc); return box;
     };
-    $('#hd-l-s').textContent = `Acumulado de ${B.y1} até ${C.dataBR(B.ref)} contra o mesmo período de ${B.y0}, com todas as linhas (o filtro de linha não muda este quadro). Clique numa linha para filtrar a aba por ela.`;
+    $('#hd-l-s').textContent = `Acumulado de ${B.y1} até ${C.dataBR(B.ref)} contra ${B.fimAno ? `${B.y0} inteiro (até 31/12)` : `o mesmo período de ${B.y0}`}, com todas as linhas (o filtro de linha não muda este quadro). Clique numa linha para filtrar a aba por ela.`;
     $('#hd-l').replaceChildren(comp(idxE, nomeE), ...(hg.length ? [comp(idxG, nomeF)] : []));
     // 4. subgrupos com último pedido e preço
     drawDetalhe(B, idxF, nomeF, hg.length > 0, lin, p);
@@ -451,7 +452,7 @@
     cabec($('#hd-d-h'), 'd', [['Subgrupo', 'sn', 't'], ['Linha', 'ln', 't', 'c'], [`Qt total ${B.y0 % 100}x${B.y1 % 100}`, 'q1', null, 'c'], ['Último pedido', 'd', null, 'c'], ['Valor unit. último pedido', 'pr', null, 'c'], ['Qt. último pedido', 'ql', null, 'c'],
       ...(comP ? [['Preço atual', 'atual', null, 'c'], ['Diferença', 'dif', null, 'c']] : [])]);
     const qtd = (q1, q0) => {
-      const td = el('td', 'c', C.INT.format(q1)); td.title = `${B.y0} até ${C.dataBR(B.ref).slice(0, 5)}: ${C.INT.format(q0)} · ${B.y1}: ${C.INT.format(q1)}`;
+      const td = el('td', 'c', C.INT.format(q1)); td.title = `${B.y0} até ${B.fimAno ? '31/12' : C.dataBR(B.ref).slice(0, 5)}: ${C.INT.format(q0)} · ${B.y1}: ${C.INT.format(q1)}`;
       if (q1 > q0) td.append(el('span', 'up', '▲ +' + C.INT.format(q1 - q0)));
       else if (q1 < q0) td.append(el('span', 'down', '▼ -' + C.INT.format(q0 - q1)));
       return td;
@@ -482,7 +483,7 @@
     });
     tb.replaceChildren(...rows);
     $('#hd-d-t').textContent = `Subgrupos comprados: ${nome}`;
-    $('#hd-d-s').textContent = `${C.INT.format(lst.length)} subgrupos${lst.length > lim ? `, mostrando ${C.INT.format(lim)} (use Mostrar para ver mais)` : ''}. Qt total = quantidade de 1º/jan a ${C.dataBR(B.ref)}; ▲ verde (crescimento ou novo) e ▼ vermelho (queda) comparam com o mesmo período de ${B.y0}, com a diferença em unidades. Clique no título de uma coluna para ordenar. Último pedido = último dia com quantidade positiva; o valor unitário é o do item comprado nesse dia (veja os itens clicando no subgrupo). Peças e acessórios ficam somados numa linha só, "PEÇAS E ACESSÓRIOS" (clique para ver as peças).` +
+    $('#hd-d-s').textContent = `${C.INT.format(lst.length)} subgrupos${lst.length > lim ? `, mostrando ${C.INT.format(lim)} (use Mostrar para ver mais)` : ''}. Qt total = quantidade de 1º/jan a ${C.dataBR(B.ref)}; ▲ verde (crescimento ou novo) e ▼ vermelho (queda) comparam com ${B.fimAno ? `${B.y0} inteiro (até 31/12)` : `o mesmo período de ${B.y0}`}, com a diferença em unidades. Clique no título de uma coluna para ordenar. Último pedido = último dia com quantidade positiva; o valor unitário é o do item comprado nesse dia (veja os itens clicando no subgrupo). Peças e acessórios ficam somados numa linha só, "PEÇAS E ACESSÓRIOS" (clique para ver as peças).` +
       (temG ? '' : ' Sem grupo escolhido, junta todos os grupos dos filtros: o último pedido é o mais recente entre eles.');
     $('#hd-p-st').textContent = comP ? `Preços de ${precos.nome}: ${C.INT.format(precos.n)} itens no arquivo, ${C.INT.format(ach)} linhas desta tabela com preço. Diferença = preço atual ÷ último preço − 1 (vermelho: mais caro hoje).` : 'Envie ou cole a lista de preços atual para comparar com o último preço pago.';
   }

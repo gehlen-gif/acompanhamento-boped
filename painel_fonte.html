@@ -471,7 +471,7 @@
     <section class="card">
       <div class="yfoco">
         <div>
-          <h2 id="y-title">Mesmo período do ano anterior</h2>
+          <h2 id="y-title">Comparativo com o ano anterior</h2>
           <p class="note" id="y-per"></p>
         </div>
         <div class="seg" id="y-per-btn" role="group" aria-label="Período comparado">
@@ -492,7 +492,7 @@
 
     <section class="card">
       <h2>Por vendedor</h2>
-      <p class="note">Vendas de cada carteira no período contra o mesmo período do ano anterior, da maior alta para a maior queda. Clique em um vendedor para filtrar.</p>
+      <p class="note">Vendas de cada carteira no período contra o ano anterior (em dezembro, até 31/12 do ano anterior), da maior alta para a maior queda. Clique em um vendedor para filtrar.</p>
       <div class="scroll">
         <table id="tab-yvend" data-source="yoy">
           <thead><tr><th>Vendedor</th><th>Time</th><th class="n y0">Ano anterior</th><th class="n y1">Ano atual</th><th class="n">Variação</th><th class="n">%</th><th>Queda ◂ ▸ alta</th><th class="n">Grupos crescendo</th><th class="n">Grupos caindo</th></tr></thead>
@@ -2220,7 +2220,7 @@ function drawYoy(scope, allGrupos) {
   const sel = [p.ygrupo ? 'grupo ' + gName(p.ygrupo) : null, p.ysub ? (msVal(p.ysub).length > 1 ? 'subgrupos ' : 'subgrupo ') + msTxt(p.ysub) : null].filter(Boolean);
   $('#y-sel').hidden = !sel.length;
   $('#y-sel-txt').textContent = sel.length ? 'Seleção: ' + sel.join(' · ') + '.' : '';
-  $('#y-title').textContent = sel.length ? 'Comparativo de ' + sel.join(' · ') : 'Mesmo período do ano anterior';
+  $('#y-title').textContent = sel.length ? 'Comparativo de ' + sel.join(' · ') : (refA.slice(5) === '12-31' && ref.slice(5) !== '12-31' ? 'Contra o ano anterior inteiro' : 'Mesmo período do ano anterior');
 
   const agg = (rs, key) => d3.groups(rs, key).map(([k, xs]) => ({ k, xs, a0: d3.sum(xs, (r) => r.a0), a1: d3.sum(xs, (r) => r.a1) })).map((o) => ({ ...o, d: o.a1 - o.a0 }));
   const gk = (r) => r.g + '|' + r.v;
