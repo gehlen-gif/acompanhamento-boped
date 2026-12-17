@@ -56,6 +56,16 @@ def diario(vendedor):
     return [{**d, 'gs': [k for k in d['gs'] if k.endswith('|' + vendedor)], 'r': [[idx[r[0]]] + r[1:] for r in d['r'] if r[0] in idx]}]
 
 
+def itens(vendedor):
+    """Principais clientes por item (Histórico Detalhado) só com os grupos do vendedor (índices refeitos)."""
+    f = DADOS / 'itens_clientes.json'
+    if not f.exists():
+        return []
+    d = json.loads(f.read_text(encoding='utf-8'))[0]
+    idx = {i: n for n, i in enumerate(i for i, k in enumerate(d['gs']) if k.endswith('|' + vendedor))}
+    return [{**d, 'gs': [k for k in d['gs'] if k.endswith('|' + vendedor)], 'r': [[idx[r[0]]] + r[1:] for r in d['r'] if r[0] in idx]}]
+
+
 def hdet(vendedor):
     """Histórico Detalhado só com os grupos do vendedor; o mix fica só do time e subtime dele e do BOPED."""
     f = DADOS / 'hdet.json'
@@ -70,7 +80,7 @@ def hdet(vendedor):
 
 
 def carregar(vendedor):
-    dados = {'contas': [], 'saojoao': [], 'status': status(vendedor), 'ortho': ortho(vendedor), 'diario': diario(vendedor), 'hdet': hdet(vendedor)}
+    dados = {'contas': [], 'saojoao': [], 'status': status(vendedor), 'ortho': ortho(vendedor), 'diario': diario(vendedor), 'hdet': hdet(vendedor), 'itens': itens(vendedor)}
     # Clientes inativos: os do vendedor e, nas UFs de atuação dele, os de fora do BOPED (nunca de outro vendedor do time)
     import atualizar_inativos
     dados['inativos'] = atualizar_inativos.do_vendedor(vendedor)

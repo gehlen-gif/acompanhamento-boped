@@ -89,6 +89,9 @@ def main(hist_xlsx, promos_json=None, inativos_qlik=None):
     atualizar_diario.main(hist, data_ref)
     import atualizar_hist_detalhado
     atualizar_hist_detalhado.main(hist, data_ref)
+    # principais clientes por item (curva 80/20) no Histórico Detalhado, pedido do Yghor em 17/12/2026
+    import atualizar_itens_clientes
+    atualizar_itens_clientes.main(hist, data_ref)
     import atualizar_contas
     atualizar_contas.main(hist)
     import atualizar_saojoao
