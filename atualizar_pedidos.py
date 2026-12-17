@@ -159,7 +159,7 @@ def build_html(data_ref):
     shell = (HERE / 'painel_shell.html').read_text(encoding='utf-8')
     data, publico = '', ''
     for id_, f in [('grupos', 'carteiras_grupos.json'), ('clientes', 'carteiras_clientes.json'), ('pedidos', 'pedidos.json'),
-                   ('promocoes', 'promocoes.json'), ('promo_potencial', 'promo_potencial.json'), ('promo_oport', 'promo_oportunidades.json'), ('meta', 'meta.json'), ('yoy', 'yoy.json'), ('contas', 'contas.json'), ('ortho', 'ortho.json'), ('saojoao', 'saojoao.json'), ('status', 'status.json'), ('diario', 'diario.json'), ('inativos', 'inativos.json'), ('hdet', 'hdet.json'), ('vendrep', 'vendas_rep.json')]:
+                   ('promocoes', 'promocoes.json'), ('promo_potencial', 'promo_potencial.json'), ('promo_oport', 'promo_oportunidades.json'), ('meta', 'meta.json'), ('yoy', 'yoy.json'), ('contas', 'contas.json'), ('ortho', 'ortho.json'), ('saojoao', 'saojoao.json'), ('status', 'status.json'), ('diario', 'diario.json'), ('inativos', 'inativos.json'), ('hdet', 'hdet.json'), ('itens', 'itens_clientes.json'), ('vendrep', 'vendas_rep.json')]:
         txt = (DADOS / f).read_text(encoding='utf-8').replace('</', '<\\/') if (DADOS / f).exists() else '[]'
         if id_ == 'meta' and txt != '[]':
             # meta de outro mês não vale (na virada do mês, até chegar a planilha nova, o painel fica sem meta)

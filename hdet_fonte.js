@@ -1,6 +1,7 @@
 // Aba Histórico Detalhado (pedido do Yghor em 07/11/2026). Arquivo próprio: no painel do Claude vira files/hdet.js;
 // no HTML autônomo (site e RCAs) entra no lugar de <script src="hdet.js">. Usa diario.json (vendas por grupo, vendedor,
-// subgrupo e dia) e hdet.json (último pedido e preço por grupo e item, mix dos times), de atualizar_hist_detalhado.py.
+// subgrupo e dia) e hdet.json (último pedido e preço por grupo e item, mix dos times), de atualizar_hist_detalhado.py,
+// e itens_clientes.json (dataset itens: vendas por grupo, vendedor, item e dia), de atualizar_itens_clientes.py.
 (function () {
   const MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
   const MESL = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
@@ -94,6 +95,20 @@
   </div>
   <div id="hd-p-box" hidden><p class="note">Cole duas colunas copiadas do Excel: item (ou subgrupo) e preço atual. A primeira linha pode ser o título.</p><textarea id="hd-p-txt"></textarea><div class="hd-row"><button type="button" id="hd-p-ok">Usar estes preços</button></div></div>
   <div class="scroll tall"><table id="hd-d-tab"><thead><tr id="hd-d-h"></tr></thead><tbody></tbody></table></div>
+</section>
+<section class="card">
+  <h2 id="hd-i-t">Principais clientes por item (curva 80/20)</h2>
+  <p class="note" id="hd-i-s"></p>
+  <div class="hd-row">
+    <label>Subgrupo<select id="hd-i-sub"></select></label>
+    <label>Item<select id="hd-i-it"></select></label>
+    <label>De<input type="date" id="hd-i-de"></label>
+    <label>Até<input type="date" id="hd-i-ate"></label>
+    <label>Curva por<select id="hd-i-med"><option value="v">Valor total</option><option value="q">Quantidade</option></select></label>
+    <label>Mostrar<select id="hd-i-mos"><option value="a">Só os clientes dos 80%</option><option value="t">Todos os clientes</option></select></label>
+  </div>
+  <div class="hd-acc" id="hd-i-acc"></div>
+  <div class="scroll tall"><table><thead><tr id="hd-i-h"></tr></thead><tbody id="hd-i"></tbody></table></div>
 </section>
 <section class="card">
   <h2>Mix e curva ABC: time x cliente</h2>
@@ -291,6 +306,13 @@
     $('#hd-p-colar').addEventListener('click', () => { $('#hd-p-box').hidden = !$('#hd-p-box').hidden; });
     $('#hd-p-ok').addEventListener('click', () => { usarPrecos($('#hd-p-txt').value, 'colado em ' + new Date().toLocaleDateString('pt-BR')); $('#hd-p-box').hidden = true; });
     $('#hd-p-file').addEventListener('change', (e) => { const f = e.target.files && e.target.files[0]; if (!f) return; const rd = new FileReader(); rd.onload = () => usarPrecos(String(rd.result || ''), f.name); rd.readAsText(f, 'utf-8'); e.target.value = ''; });
+    // principais clientes por item (pedido do Yghor em 17/12/2026): estado nos params hisub, hiit, hide, hiate, himed, himos
+    $('#hd-i-sub').addEventListener('change', (e) => C.set({ hisub: e.target.value || null, hiit: null }));
+    $('#hd-i-it').addEventListener('change', (e) => C.set({ hiit: e.target.value || null }));
+    $('#hd-i-de').addEventListener('change', (e) => C.set({ hide: e.target.value || null }));
+    $('#hd-i-ate').addEventListener('change', (e) => C.set({ hiate: e.target.value || null }));
+    $('#hd-i-med').addEventListener('change', (e) => C.set({ himed: e.target.value === 'q' ? 'q' : null }));
+    $('#hd-i-mos').addEventListener('change', (e) => C.set({ himos: e.target.value === 't' ? 't' : null }));
     $('#hd-p-limpar').addEventListener('click', () => { precos = null; try { localStorage.removeItem(LS_PRECO); } catch (e) { /* sem armazenamento */ } C.redraw(); });
   }
   const $ = (s) => document.querySelector(s);
@@ -423,9 +445,95 @@
     $('#hd-l').replaceChildren(comp(idxE, nomeE), ...(hg.length ? [comp(idxG, nomeF)] : []));
     // 4. subgrupos com último pedido e preço
     drawDetalhe(B, idxF, nomeF, hg.length > 0, lin, p);
-    // 5. mix e curva ABC
+    // 5. principais clientes por item (segue os filtros gerais; os grupos escolhidos acima não mudam este quadro)
+    drawItens(B, nomeE, lin, p, nomeG);
+    // 6. mix e curva ABC
     drawMix(B, idxF, nomeF, lin, p);
   };
+
+  // ---------- principais clientes por item (curva 80/20) ----------
+  let icache = null;
+  function itensBase() {
+    let d = null;
+    try { d = dash.data('itens'); } catch (e) { d = null; }
+    if (!d || d.status !== 'ok' || !d.data || !d.data.length) return null;
+    const D = d.data[0];
+    if (icache && icache.src === D) return icache;
+    const porIt = new Map(), porSub = new Map();
+    D.r.forEach((r) => { let a = porIt.get(r[1]); if (!a) { a = []; porIt.set(r[1], a); } a.push(r); });
+    D.itens.forEach(([n, si], i) => { const s = D.subs[si]; if (!porSub.has(s)) porSub.set(s, []); porSub.get(s).push(i); });
+    icache = { src: D, D, porIt, porSub, t0: Date.parse(D.ini + 'T00:00:00Z') };
+    return icache;
+  }
+  function drawItens(B, nomeE, lin, p, nomeG) {
+    const X = itensBase(), tb = $('#hd-i');
+    if (!X) { $('#hd-i-s').textContent = 'Sem a base de vendas por item e cliente.'; tb.replaceChildren(); $('#hd-i-acc').replaceChildren(); return; }
+    const D = X.D, ls = B.ls;
+    const subs = Array.from(X.porSub.keys()).filter((s) => !lin || linDe(ls, s) === lin).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+    const sub = subs.includes(p.hisub) ? p.hisub : '';
+    const selS = $('#hd-i-sub');
+    if (selS.dataset.k !== subs.join('|')) { selS.replaceChildren(new Option('Escolha o subgrupo', ''), ...subs.map((s) => new Option(s, s))); selS.dataset.k = subs.join('|'); }
+    selS.value = sub;
+    const its = sub ? X.porSub.get(sub).slice().sort((a, b) => D.itens[a][0].localeCompare(D.itens[b][0], 'pt-BR')) : [];
+    const it = its.find((i) => D.itens[i][0] === p.hiit);
+    const selI = $('#hd-i-it');
+    selI.replaceChildren(new Option(sub ? `Todos os itens do subgrupo (${its.length})` : '—', ''), ...its.map((i) => new Option(D.itens[i][0], D.itens[i][0])));
+    selI.value = it != null ? D.itens[it][0] : ''; selI.disabled = !sub;
+    const y1 = D.fim.slice(0, 4);
+    let de = p.hide || y1 + '-01-01', ate = p.hiate || D.fim;
+    if (de < D.ini) de = D.ini; if (ate > D.fim) ate = D.fim; if (de > ate) [de, ate] = [ate, de];
+    [['#hd-i-de', de], ['#hd-i-ate', ate]].forEach(([s, v]) => { const x = $(s); x.min = D.ini; x.max = D.fim; if (document.activeElement !== x) x.value = v; });
+    const med = p.himed === 'q' ? 'q' : 'v', todos = p.himos === 't';
+    $('#hd-i-med').value = med; $('#hd-i-mos').value = todos ? 't' : 'a';
+    const per = `${C.dataBR(de)} a ${C.dataBR(ate)}`;
+    if (!sub) {
+      $('#hd-i-t').textContent = 'Principais clientes por item (curva 80/20)';
+      $('#hd-i-s').textContent = `Escolha um subgrupo e, se quiser, um item, para ver os grupos de clientes que mais compram no período (padrão: 1º/jan até ${C.dataBR(D.fim)}), com a quantidade, o valor médio e o valor total. Segue os filtros gerais (time, vendedor, UF, status, busca e linha).`;
+      $('#hd-i-acc').replaceChildren(); tb.replaceChildren(); $('#hd-i-h').replaceChildren(); return;
+    }
+    // grupos dentro dos filtros gerais
+    const ok = new Set(C.rows.map((r) => r.cod_grupo + '|' + r.vendedor));
+    const a = Math.round((Date.parse(de + 'T00:00:00Z') - X.t0) / 864e5), b = Math.round((Date.parse(ate + 'T00:00:00Z') - X.t0) / 864e5);
+    const G = new Map();
+    (it != null ? [it] : its).forEach((i) => (X.porIt.get(i) || []).forEach(([g, , d, v, q]) => {
+      if (d < a || d > b) return;
+      const k = D.gs[g]; if (!ok.has(k)) return;
+      const [cg, vd] = k.split('|');
+      let o = G.get(cg); if (!o) { o = { cg, g: nomeG.get(cg) || cg, vs: new Set(), v: 0, q: 0, d: -1 }; G.set(cg, o); }
+      o.v += v; o.q += q; o.vs.add(vd); if (q > 0 && d > o.d) o.d = d;
+    }));
+    const all = Array.from(G.values()).filter((o) => o[med] > 0).sort((x, y) => y[med] - x[med] || y.v - x.v);
+    const tot = all.reduce((s, o) => s + o[med], 0), tv = all.reduce((s, o) => s + o.v, 0), tq = all.reduce((s, o) => s + o.q, 0);
+    let acc = 0, nA = 0;
+    const iso = (d) => new Date(X.t0 + d * 864e5).toISOString().slice(0, 10);
+    const L = all.map((o, i) => {
+      const antes = tot ? acc / tot : 0; acc += o[med]; const cum = tot ? acc / tot : 0;
+      const cl = antes < 0.8 ? 'A' : antes < 0.95 ? 'B' : 'C'; if (cl === 'A') nA++;
+      return { ...o, rk: i + 1, vd: Array.from(o.vs).join(', '), vm: o.q > 0 ? o.v / o.q : null, sh: tot ? o[med] / tot : 0, cum, cl };
+    });
+    const nomeIt = it != null ? D.itens[it][0] : sub + ' (todos os itens)';
+    $('#hd-i-t').textContent = `Principais clientes: ${nomeIt}`;
+    const card = (t, v, h) => { const d = el('div'); d.append(el('span', 'note', t), el('b', null, v), el('span', 'note', h)); return d; };
+    $('#hd-i-acc').replaceChildren(
+      card('Grupos que compraram', C.INT.format(all.length), per),
+      card(`80% ${med === 'q' ? 'da quantidade' : 'do valor'} em`, `${C.INT.format(nA)} ${nA === 1 ? 'grupo' : 'grupos'}`, all.length ? `${C.PCT.format(nA / all.length)} dos grupos que compraram` : '—'),
+      card('Quantidade no período', C.INT.format(tq), 'unidades (pedidos − cancelamentos)'),
+      card('Valor médio do item', tq > 0 ? C.BRL2.format(tv / tq) : '—', 'valor total ÷ quantidade'),
+      card('Valor total do período', C.BRL.format(tv), per));
+    cabec($('#hd-i-h'), 'i', [['#', 'rk', 'a', 'n'], ['Grupo de cliente', 'g', 't'], ['Vendedor', 'vd', 't'], ['Quantidade', 'q', null, 'n'], ['Valor médio', 'vm', null, 'n'], ['Valor total', 'v', null, 'n'], ['% do total', 'sh', null, 'n'], ['% acum.', 'cum', 'a', 'n'], ['Curva', 'cl', 't', 'c'], ['Último pedido', 'd', null, 'c']]);
+    const mostra = ordena(todos ? L : L.filter((o) => o.cl === 'A'), 'i');
+    tb.replaceChildren(...mostra.slice(0, 1000).map((o) => {
+      const tr = el('tr'), n = el('td');
+      n.append(el('b', null, o.g), el('br'), el('small', 'note', 'Cód. ' + o.cg));
+      tr.append(el('td', 'n', o.rk), n, el('td', null, o.vd), el('td', 'n', C.INT.format(o.q)), el('td', 'n', o.vm != null ? C.BRL2.format(o.vm) : '—'), el('td', 'n', C.BRL.format(o.v)),
+        el('td', 'n', C.PCT.format(o.sh)), el('td', 'n', C.PCT.format(o.cum)), el('td', 'cl', o.cl), el('td', 'c', o.d >= 0 ? C.dataBR(iso(o.d)) : '—'));
+      return tr;
+    }));
+    $('#hd-i-s').textContent = `${nomeE} · ${per}. Pedidos − cancelamentos da carteira de hoje, somando todos os vendedores do grupo. ` +
+      `Curva ${med === 'q' ? 'pela quantidade' : 'pelo valor total'}: A = grupos que juntos fazem os primeiros 80%, B até 95%, C o resto; grupos com saldo zero ou negativo no período ficam fora. ` +
+      `Valor médio = valor total ÷ quantidade do grupo no período. ${todos ? '' : 'Mostrando só a curva A (use Mostrar para ver todos). '}Clique no título de uma coluna para ordenar.` +
+      (mostra.length > 1000 ? ` Mostrando os 1.000 primeiros de ${C.INT.format(mostra.length)}.` : '');
+  }
 
   function drawDetalhe(B, idx, nome, temG, lin, p) {
     const X = hdet(), tb = $('#hd-d-tab tbody');
