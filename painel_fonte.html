@@ -2114,10 +2114,6 @@ function drawPedidos(scope) {
   const pill = (r) => { const s = el('span', 'pill ' + (r.situacao_mes === 'Cancelamento' ? 'bad' : 'ok'), r.situacao_mes); return s; };
   const vcell = (r) => {
     const td = el('td', 'n', BRL.format(r.valor_pedidos));
-    if (VR && r.valor_outros && Math.abs(r.valor_outros) >= 1) {
-      td.append(el('div', 'note', BRL.format(r.valor_outros) + ' de outro vendedor'));
-      td.title = (r.outros_reps || []).map(([k, v]) => k + ': ' + BRL.format(v)).join('\n');
-    }
     return td;
   };
   const comRows = shown.filter((r) => r.situacao_mes !== 'Sem pedido')
