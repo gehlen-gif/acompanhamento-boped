@@ -1,0 +1,426 @@
+{
+ "_comentario": "Consultas do painel DNA: rodar cada uma com o conector Qlik (qlik_create_data_object, exatamente estes argumentos) e salvar a resposta em dados/dna/<nome>.json. Depois: python3 atualizar_dna.py",
+ "consultas": {
+  "vendas": {
+   "appId": "c4afa8c1-1f3b-4444-b9f8-9f4d82e516e1",
+   "chartType": "table",
+   "dimensions": [],
+   "measures": [
+    {
+     "expression": "Sum({1<Gerente_Time={'LUCAS ENRICO GREGOL'},Ano={$(=Year(Today()))},Mês={$(=Month(Today()))},COD_TIPO_REP-={'Z2'},TIPO_OPER={'1.Vendas','7.ExtDev'}>} VALOR_RECEITA)",
+     "label": "Area__FatMes"
+    },
+    {
+     "expression": "Sum({1<Gerente_Time={'LUCAS ENRICO GREGOL'},Ano={$(=Year(Today()))},Mês={$(=Month(Today()))}>} Valor_Meta_Budget)",
+     "label": "Area__MetaMes"
+    },
+    {
+     "expression": "Sum({1<Gerente_Time={'LUCAS ENRICO GREGOL'},DATA_EMISSAO={\"=Floor(Num(DATA_EMISSAO))>=$(=Num(WeekStart(Today(),-1,0))) and Floor(Num(DATA_EMISSAO))<=$(=Num(Floor(WeekEnd(Today(),-1,0))))\"},COD_TIPO_REP-={'Z2'},TIPO_OPER={'1.Vendas','7.ExtDev'}>} VALOR_RECEITA)",
+     "label": "Area__FatSemana"
+    },
+    {
+     "expression": "Sum({1<Gerente_Time={'LUCAS ENRICO GREGOL'},Ano={$(=Year(Floor(WeekEnd(Today(),-1,0))))},Mês={$(=Month(Floor(WeekEnd(Today(),-1,0))))}>} Valor_Meta_Budget)*NetWorkDays(RangeMax(WeekStart(Today(),-1,0),MonthStart(Floor(WeekEnd(Today(),-1,0)))),Floor(WeekEnd(Today(),-1,0)))/NetWorkDays(MonthStart(Floor(WeekEnd(Today(),-1,0))),MonthEnd(Floor(WeekEnd(Today(),-1,0))))+If(Month(WeekStart(Today(),-1,0))<>Month(Floor(WeekEnd(Today(),-1,0))),Sum({1<Gerente_Time={'LUCAS ENRICO GREGOL'},Ano={$(=Year(WeekStart(Today(),-1,0)))},Mês={$(=Month(WeekStart(Today(),-1,0)))}>} Valor_Meta_Budget)*NetWorkDays(WeekStart(Today(),-1,0),MonthEnd(WeekStart(Today(),-1,0)))/NetWorkDays(MonthStart(WeekStart(Today(),-1,0)),MonthEnd(WeekStart(Today(),-1,0))),0)",
+     "label": "Area__MetaSemana"
+    },
+    {
+     "expression": "(Sum({1<Gerente_Time={'LUCAS ENRICO GREGOL'},Ano={$(=Year(Today()))},Mês={$(=Month(Today()))},COD_TIPO_REP-={'Z2'},FAT={'S'}>} VL_TOTAL)-Sum({1<Gerente_Time={'LUCAS ENRICO GREGOL'},Ano={$(=Year(Today()))},Mês={$(=Month(Today()))},COD_TIPO_REP-={'Z2'},FAT={'S'}>} QT_PEDIDO*CUSTO_MEDIO_PDV)-Sum({1<Gerente_Time={'LUCAS ENRICO GREGOL'},Ano={$(=Year(Today()))},Mês={$(=Month(Today()))},COD_TIPO_REP-={'Z2'},FAT={'S'}>} [Vlr Imposto Item]))/(Sum({1<Gerente_Time={'LUCAS ENRICO GREGOL'},Ano={$(=Year(Today()))},Mês={$(=Month(Today()))},COD_TIPO_REP-={'Z2'},FAT={'S'}>} VL_TOTAL)-Sum({1<Gerente_Time={'LUCAS ENRICO GREGOL'},Ano={$(=Year(Today()))},Mês={$(=Month(Today()))},COD_TIPO_REP-={'Z2'},FAT={'S'}>} [Vlr Imposto Item]))",
+     "label": "Area__Margem"
+    },
+    {
+     "expression": "Sum({1<Gerente_Time={'LUCAS ENRICO GREGOL'},Time={\"*BOINAS*\",\"*BEHIKES*\"},Ano={$(=Year(Today()))},Mês={$(=Month(Today()))},COD_TIPO_REP-={'Z2'},TIPO_OPER={'1.Vendas','7.ExtDev'}>} VALOR_RECEITA)",
+     "label": "Marvin__FatMes"
+    },
+    {
+     "expression": "Sum({1<Gerente_Time={'LUCAS ENRICO GREGOL'},Time={\"*BOINAS*\",\"*BEHIKES*\"},Ano={$(=Year(Today()))},Mês={$(=Month(Today()))}>} Valor_Meta_Budget)",
+     "label": "Marvin__MetaMes"
+    },
+    {
+     "expression": "Sum({1<Gerente_Time={'LUCAS ENRICO GREGOL'},Time={\"*BOINAS*\",\"*BEHIKES*\"},DATA_EMISSAO={\"=Floor(Num(DATA_EMISSAO))>=$(=Num(WeekStart(Today(),-1,0))) and Floor(Num(DATA_EMISSAO))<=$(=Num(Floor(WeekEnd(Today(),-1,0))))\"},COD_TIPO_REP-={'Z2'},TIPO_OPER={'1.Vendas','7.ExtDev'}>} VALOR_RECEITA)",
+     "label": "Marvin__FatSemana"
+    },
+    {
+     "expression": "Sum({1<Gerente_Time={'LUCAS ENRICO GREGOL'},Time={\"*BOINAS*\",\"*BEHIKES*\"},Ano={$(=Year(Floor(WeekEnd(Today(),-1,0))))},Mês={$(=Month(Floor(WeekEnd(Today(),-1,0))))}>} Valor_Meta_Budget)*NetWorkDays(RangeMax(WeekStart(Today(),-1,0),MonthStart(Floor(WeekEnd(Today(),-1,0)))),Floor(WeekEnd(Today(),-1,0)))/NetWorkDays(MonthStart(Floor(WeekEnd(Today(),-1,0))),MonthEnd(Floor(WeekEnd(Today(),-1,0))))+If(Month(WeekStart(Today(),-1,0))<>Month(Floor(WeekEnd(Today(),-1,0))),Sum({1<Gerente_Time={'LUCAS ENRICO GREGOL'},Time={\"*BOINAS*\",\"*BEHIKES*\"},Ano={$(=Year(WeekStart(Today(),-1,0)))},Mês={$(=Month(WeekStart(Today(),-1,0)))}>} Valor_Meta_Budget)*NetWorkDays(WeekStart(Today(),-1,0),MonthEnd(WeekStart(Today(),-1,0)))/NetWorkDays(MonthStart(WeekStart(Today(),-1,0)),MonthEnd(WeekStart(Today(),-1,0))),0)",
+     "label": "Marvin__MetaSemana"
+    },
+    {
+     "expression": "(Sum({1<Gerente_Time={'LUCAS ENRICO GREGOL'},Time={\"*BOINAS*\",\"*BEHIKES*\"},Ano={$(=Year(Today()))},Mês={$(=Month(Today()))},COD_TIPO_REP-={'Z2'},FAT={'S'}>} VL_TOTAL)-Sum({1<Gerente_Time={'LUCAS ENRICO GREGOL'},Time={\"*BOINAS*\",\"*BEHIKES*\"},Ano={$(=Year(Today()))},Mês={$(=Month(Today()))},COD_TIPO_REP-={'Z2'},FAT={'S'}>} QT_PEDIDO*CUSTO_MEDIO_PDV)-Sum({1<Gerente_Time={'LUCAS ENRICO GREGOL'},Time={\"*BOINAS*\",\"*BEHIKES*\"},Ano={$(=Year(Today()))},Mês={$(=Month(Today()))},COD_TIPO_REP-={'Z2'},FAT={'S'}>} [Vlr Imposto Item]))/(Sum({1<Gerente_Time={'LUCAS ENRICO GREGOL'},Time={\"*BOINAS*\",\"*BEHIKES*\"},Ano={$(=Year(Today()))},Mês={$(=Month(Today()))},COD_TIPO_REP-={'Z2'},FAT={'S'}>} VL_TOTAL)-Sum({1<Gerente_Time={'LUCAS ENRICO GREGOL'},Time={\"*BOINAS*\",\"*BEHIKES*\"},Ano={$(=Year(Today()))},Mês={$(=Month(Today()))},COD_TIPO_REP-={'Z2'},FAT={'S'}>} [Vlr Imposto Item]))",
+     "label": "Marvin__Margem"
+    },
+    {
+     "expression": "Sum({1<Agrupador_Time={'VENDAS EXTERNAS - TURBON'},Ano={$(=Year(Today()))},Mês={$(=Month(Today()))},COD_TIPO_REP-={'Z2'},TIPO_OPER={'1.Vendas','7.ExtDev'}>} VALOR_RECEITA)",
+     "label": "TurbON__FatMes"
+    },
+    {
+     "expression": "Sum({1<Agrupador_Time={'VENDAS EXTERNAS - TURBON'},Ano={$(=Year(Today()))},Mês={$(=Month(Today()))}>} Valor_Meta_Budget)",
+     "label": "TurbON__MetaMes"
+    },
+    {
+     "expression": "Sum({1<Agrupador_Time={'VENDAS EXTERNAS - TURBON'},DATA_EMISSAO={\"=Floor(Num(DATA_EMISSAO))>=$(=Num(WeekStart(Today(),-1,0))) and Floor(Num(DATA_EMISSAO))<=$(=Num(Floor(WeekEnd(Today(),-1,0))))\"},COD_TIPO_REP-={'Z2'},TIPO_OPER={'1.Vendas','7.ExtDev'}>} VALOR_RECEITA)",
+     "label": "TurbON__FatSemana"
+    },
+    {
+     "expression": "Sum({1<Agrupador_Time={'VENDAS EXTERNAS - TURBON'},Ano={$(=Year(Floor(WeekEnd(Today(),-1,0))))},Mês={$(=Month(Floor(WeekEnd(Today(),-1,0))))}>} Valor_Meta_Budget)*NetWorkDays(RangeMax(WeekStart(Today(),-1,0),MonthStart(Floor(WeekEnd(Today(),-1,0)))),Floor(WeekEnd(Today(),-1,0)))/NetWorkDays(MonthStart(Floor(WeekEnd(Today(),-1,0))),MonthEnd(Floor(WeekEnd(Today(),-1,0))))+If(Month(WeekStart(Today(),-1,0))<>Month(Floor(WeekEnd(Today(),-1,0))),Sum({1<Agrupador_Time={'VENDAS EXTERNAS - TURBON'},Ano={$(=Year(WeekStart(Today(),-1,0)))},Mês={$(=Month(WeekStart(Today(),-1,0)))}>} Valor_Meta_Budget)*NetWorkDays(WeekStart(Today(),-1,0),MonthEnd(WeekStart(Today(),-1,0)))/NetWorkDays(MonthStart(WeekStart(Today(),-1,0)),MonthEnd(WeekStart(Today(),-1,0))),0)",
+     "label": "TurbON__MetaSemana"
+    },
+    {
+     "expression": "(Sum({1<Agrupador_Time={'VENDAS EXTERNAS - TURBON'},Ano={$(=Year(Today()))},Mês={$(=Month(Today()))},COD_TIPO_REP-={'Z2'},FAT={'S'}>} VL_TOTAL)-Sum({1<Agrupador_Time={'VENDAS EXTERNAS - TURBON'},Ano={$(=Year(Today()))},Mês={$(=Month(Today()))},COD_TIPO_REP-={'Z2'},FAT={'S'}>} QT_PEDIDO*CUSTO_MEDIO_PDV)-Sum({1<Agrupador_Time={'VENDAS EXTERNAS - TURBON'},Ano={$(=Year(Today()))},Mês={$(=Month(Today()))},COD_TIPO_REP-={'Z2'},FAT={'S'}>} [Vlr Imposto Item]))/(Sum({1<Agrupador_Time={'VENDAS EXTERNAS - TURBON'},Ano={$(=Year(Today()))},Mês={$(=Month(Today()))},COD_TIPO_REP-={'Z2'},FAT={'S'}>} VL_TOTAL)-Sum({1<Agrupador_Time={'VENDAS EXTERNAS - TURBON'},Ano={$(=Year(Today()))},Mês={$(=Month(Today()))},COD_TIPO_REP-={'Z2'},FAT={'S'}>} [Vlr Imposto Item]))",
+     "label": "TurbON__Margem"
+    },
+    {
+     "expression": "Sum({1<Gerente_Time={'LUCAS ENRICO GREGOL'},Time={\"*Aline Lins*\"},Ano={$(=Year(Today()))},Mês={$(=Month(Today()))},COD_TIPO_REP-={'Z2'},TIPO_OPER={'1.Vendas','7.ExtDev'}>} VALOR_RECEITA)",
+     "label": "Aline__FatMes"
+    },
+    {
+     "expression": "Sum({1<Gerente_Time={'LUCAS ENRICO GREGOL'},Time={\"*Aline Lins*\"},Ano={$(=Year(Today()))},Mês={$(=Month(Today()))}>} Valor_Meta_Budget)",
+     "label": "Aline__MetaMes"
+    },
+    {
+     "expression": "Sum({1<Gerente_Time={'LUCAS ENRICO GREGOL'},Time={\"*Aline Lins*\"},DATA_EMISSAO={\"=Floor(Num(DATA_EMISSAO))>=$(=Num(WeekStart(Today(),-1,0))) and Floor(Num(DATA_EMISSAO))<=$(=Num(Floor(WeekEnd(Today(),-1,0))))\"},COD_TIPO_REP-={'Z2'},TIPO_OPER={'1.Vendas','7.ExtDev'}>} VALOR_RECEITA)",
+     "label": "Aline__FatSemana"
+    },
+    {
+     "expression": "Sum({1<Gerente_Time={'LUCAS ENRICO GREGOL'},Time={\"*Aline Lins*\"},Ano={$(=Year(Floor(WeekEnd(Today(),-1,0))))},Mês={$(=Month(Floor(WeekEnd(Today(),-1,0))))}>} Valor_Meta_Budget)*NetWorkDays(RangeMax(WeekStart(Today(),-1,0),MonthStart(Floor(WeekEnd(Today(),-1,0)))),Floor(WeekEnd(Today(),-1,0)))/NetWorkDays(MonthStart(Floor(WeekEnd(Today(),-1,0))),MonthEnd(Floor(WeekEnd(Today(),-1,0))))+If(Month(WeekStart(Today(),-1,0))<>Month(Floor(WeekEnd(Today(),-1,0))),Sum({1<Gerente_Time={'LUCAS ENRICO GREGOL'},Time={\"*Aline Lins*\"},Ano={$(=Year(WeekStart(Today(),-1,0)))},Mês={$(=Month(WeekStart(Today(),-1,0)))}>} Valor_Meta_Budget)*NetWorkDays(WeekStart(Today(),-1,0),MonthEnd(WeekStart(Today(),-1,0)))/NetWorkDays(MonthStart(WeekStart(Today(),-1,0)),MonthEnd(WeekStart(Today(),-1,0))),0)",
+     "label": "Aline__MetaSemana"
+    },
+    {
+     "expression": "Sum({1<Gerente_Time={'LUCAS ENRICO GREGOL'},Time={\"*Aline Lins*\"},Ano={$(=Year(Today()))},Mês={$(=Month(Today()))},COD_TIPO_REP-={'Z2'}>} MARGEM_PRICE)/Sum({1<Gerente_Time={'LUCAS ENRICO GREGOL'},Time={\"*Aline Lins*\"},Ano={$(=Year(Today()))},Mês={$(=Month(Today()))},COD_TIPO_REP-={'Z2'},TIPO_OPER={'1.Vendas','7.ExtDev'}>} VALOR_RECEITA-ICMS-PIS-COFINS)",
+     "label": "Aline__Margem"
+    },
+    {
+     "expression": "Sum({1<Gerente_Time={'LUCAS ENRICO GREGOL'},Time={\"*Raphael*\"},Ano={$(=Year(Today()))},Mês={$(=Month(Today()))},COD_TIPO_REP-={'Z2'},TIPO_OPER={'1.Vendas','7.ExtDev'}>} VALOR_RECEITA)",
+     "label": "Raphael__FatMes"
+    },
+    {
+     "expression": "Sum({1<Gerente_Time={'LUCAS ENRICO GREGOL'},Time={\"*Raphael*\"},Ano={$(=Year(Today()))},Mês={$(=Month(Today()))}>} Valor_Meta_Budget)",
+     "label": "Raphael__MetaMes"
+    },
+    {
+     "expression": "Sum({1<Gerente_Time={'LUCAS ENRICO GREGOL'},Time={\"*Raphael*\"},DATA_EMISSAO={\"=Floor(Num(DATA_EMISSAO))>=$(=Num(WeekStart(Today(),-1,0))) and Floor(Num(DATA_EMISSAO))<=$(=Num(Floor(WeekEnd(Today(),-1,0))))\"},COD_TIPO_REP-={'Z2'},TIPO_OPER={'1.Vendas','7.ExtDev'}>} VALOR_RECEITA)",
+     "label": "Raphael__FatSemana"
+    },
+    {
+     "expression": "Sum({1<Gerente_Time={'LUCAS ENRICO GREGOL'},Time={\"*Raphael*\"},Ano={$(=Year(Floor(WeekEnd(Today(),-1,0))))},Mês={$(=Month(Floor(WeekEnd(Today(),-1,0))))}>} Valor_Meta_Budget)*NetWorkDays(RangeMax(WeekStart(Today(),-1,0),MonthStart(Floor(WeekEnd(Today(),-1,0)))),Floor(WeekEnd(Today(),-1,0)))/NetWorkDays(MonthStart(Floor(WeekEnd(Today(),-1,0))),MonthEnd(Floor(WeekEnd(Today(),-1,0))))+If(Month(WeekStart(Today(),-1,0))<>Month(Floor(WeekEnd(Today(),-1,0))),Sum({1<Gerente_Time={'LUCAS ENRICO GREGOL'},Time={\"*Raphael*\"},Ano={$(=Year(WeekStart(Today(),-1,0)))},Mês={$(=Month(WeekStart(Today(),-1,0)))}>} Valor_Meta_Budget)*NetWorkDays(WeekStart(Today(),-1,0),MonthEnd(WeekStart(Today(),-1,0)))/NetWorkDays(MonthStart(WeekStart(Today(),-1,0)),MonthEnd(WeekStart(Today(),-1,0))),0)",
+     "label": "Raphael__MetaSemana"
+    },
+    {
+     "expression": "Sum({1<Gerente_Time={'LUCAS ENRICO GREGOL'},Time={\"*Raphael*\"},Ano={$(=Year(Today()))},Mês={$(=Month(Today()))},COD_TIPO_REP-={'Z2'}>} MARGEM_PRICE)/Sum({1<Gerente_Time={'LUCAS ENRICO GREGOL'},Time={\"*Raphael*\"},Ano={$(=Year(Today()))},Mês={$(=Month(Today()))},COD_TIPO_REP-={'Z2'},TIPO_OPER={'1.Vendas','7.ExtDev'}>} VALOR_RECEITA-ICMS-PIS-COFINS)",
+     "label": "Raphael__Margem"
+    },
+    {
+     "expression": "Sum({1<Gerente_Time={'LUCAS ENRICO GREGOL'},Time={\"*Tiago*\"},Ano={$(=Year(Today()))},Mês={$(=Month(Today()))},COD_TIPO_REP-={'Z2'},TIPO_OPER={'1.Vendas','7.ExtDev'}>} VALOR_RECEITA)",
+     "label": "Tiago__FatMes"
+    },
+    {
+     "expression": "Sum({1<Gerente_Time={'LUCAS ENRICO GREGOL'},Time={\"*Tiago*\"},Ano={$(=Year(Today()))},Mês={$(=Month(Today()))}>} Valor_Meta_Budget)",
+     "label": "Tiago__MetaMes"
+    },
+    {
+     "expression": "Sum({1<Gerente_Time={'LUCAS ENRICO GREGOL'},Time={\"*Tiago*\"},DATA_EMISSAO={\"=Floor(Num(DATA_EMISSAO))>=$(=Num(WeekStart(Today(),-1,0))) and Floor(Num(DATA_EMISSAO))<=$(=Num(Floor(WeekEnd(Today(),-1,0))))\"},COD_TIPO_REP-={'Z2'},TIPO_OPER={'1.Vendas','7.ExtDev'}>} VALOR_RECEITA)",
+     "label": "Tiago__FatSemana"
+    },
+    {
+     "expression": "Sum({1<Gerente_Time={'LUCAS ENRICO GREGOL'},Time={\"*Tiago*\"},Ano={$(=Year(Floor(WeekEnd(Today(),-1,0))))},Mês={$(=Month(Floor(WeekEnd(Today(),-1,0))))}>} Valor_Meta_Budget)*NetWorkDays(RangeMax(WeekStart(Today(),-1,0),MonthStart(Floor(WeekEnd(Today(),-1,0)))),Floor(WeekEnd(Today(),-1,0)))/NetWorkDays(MonthStart(Floor(WeekEnd(Today(),-1,0))),MonthEnd(Floor(WeekEnd(Today(),-1,0))))+If(Month(WeekStart(Today(),-1,0))<>Month(Floor(WeekEnd(Today(),-1,0))),Sum({1<Gerente_Time={'LUCAS ENRICO GREGOL'},Time={\"*Tiago*\"},Ano={$(=Year(WeekStart(Today(),-1,0)))},Mês={$(=Month(WeekStart(Today(),-1,0)))}>} Valor_Meta_Budget)*NetWorkDays(WeekStart(Today(),-1,0),MonthEnd(WeekStart(Today(),-1,0)))/NetWorkDays(MonthStart(WeekStart(Today(),-1,0)),MonthEnd(WeekStart(Today(),-1,0))),0)",
+     "label": "Tiago__MetaSemana"
+    },
+    {
+     "expression": "Sum({1<Gerente_Time={'LUCAS ENRICO GREGOL'},Time={\"*Tiago*\"},Ano={$(=Year(Today()))},Mês={$(=Month(Today()))},COD_TIPO_REP-={'Z2'}>} MARGEM_PRICE)/Sum({1<Gerente_Time={'LUCAS ENRICO GREGOL'},Time={\"*Tiago*\"},Ano={$(=Year(Today()))},Mês={$(=Month(Today()))},COD_TIPO_REP-={'Z2'},TIPO_OPER={'1.Vendas','7.ExtDev'}>} VALOR_RECEITA-ICMS-PIS-COFINS)",
+     "label": "Tiago__Margem"
+    },
+    {
+     "expression": "Sum({1<Gerente_Time={'LUCAS ENRICO GREGOL'},Time={\"*Novos Canais - Patrícia*\"},Ano={$(=Year(Today()))},Mês={$(=Month(Today()))},COD_TIPO_REP-={'Z2'},TIPO_OPER={'1.Vendas','7.ExtDev'}>} VALOR_RECEITA)",
+     "label": "Patricia__FatMes"
+    },
+    {
+     "expression": "Sum({1<Gerente_Time={'LUCAS ENRICO GREGOL'},Time={\"*Novos Canais - Patrícia*\"},Ano={$(=Year(Today()))},Mês={$(=Month(Today()))}>} Valor_Meta_Budget)",
+     "label": "Patricia__MetaMes"
+    },
+    {
+     "expression": "Sum({1<Gerente_Time={'LUCAS ENRICO GREGOL'},Time={\"*Novos Canais - Patrícia*\"},DATA_EMISSAO={\"=Floor(Num(DATA_EMISSAO))>=$(=Num(WeekStart(Today(),-1,0))) and Floor(Num(DATA_EMISSAO))<=$(=Num(Floor(WeekEnd(Today(),-1,0))))\"},COD_TIPO_REP-={'Z2'},TIPO_OPER={'1.Vendas','7.ExtDev'}>} VALOR_RECEITA)",
+     "label": "Patricia__FatSemana"
+    },
+    {
+     "expression": "Sum({1<Gerente_Time={'LUCAS ENRICO GREGOL'},Time={\"*Novos Canais - Patrícia*\"},Ano={$(=Year(Floor(WeekEnd(Today(),-1,0))))},Mês={$(=Month(Floor(WeekEnd(Today(),-1,0))))}>} Valor_Meta_Budget)*NetWorkDays(RangeMax(WeekStart(Today(),-1,0),MonthStart(Floor(WeekEnd(Today(),-1,0)))),Floor(WeekEnd(Today(),-1,0)))/NetWorkDays(MonthStart(Floor(WeekEnd(Today(),-1,0))),MonthEnd(Floor(WeekEnd(Today(),-1,0))))+If(Month(WeekStart(Today(),-1,0))<>Month(Floor(WeekEnd(Today(),-1,0))),Sum({1<Gerente_Time={'LUCAS ENRICO GREGOL'},Time={\"*Novos Canais - Patrícia*\"},Ano={$(=Year(WeekStart(Today(),-1,0)))},Mês={$(=Month(WeekStart(Today(),-1,0)))}>} Valor_Meta_Budget)*NetWorkDays(WeekStart(Today(),-1,0),MonthEnd(WeekStart(Today(),-1,0)))/NetWorkDays(MonthStart(WeekStart(Today(),-1,0)),MonthEnd(WeekStart(Today(),-1,0))),0)",
+     "label": "Patricia__MetaSemana"
+    },
+    {
+     "expression": "Sum({1<REPRESENTANTE={'ANDELVAN RANGEL'},Ano={$(=Year(Today()))},Mês={$(=Month(Today()))},COD_TIPO_REP-={'Z2'},TIPO_OPER={'1.Vendas','7.ExtDev'}>} VALOR_RECEITA)",
+     "label": "Rangel__FatMes"
+    },
+    {
+     "expression": "Sum({1<REPRESENTANTE={'ANDELVAN RANGEL'},Ano={$(=Year(Today()))},Mês={$(=Month(Today()))}>} Valor_Meta_Budget)",
+     "label": "Rangel__MetaMes"
+    },
+    {
+     "expression": "Sum({1<REPRESENTANTE={'ANDELVAN RANGEL'},DATA_EMISSAO={\"=Floor(Num(DATA_EMISSAO))>=$(=Num(WeekStart(Today(),-1,0))) and Floor(Num(DATA_EMISSAO))<=$(=Num(Floor(WeekEnd(Today(),-1,0))))\"},COD_TIPO_REP-={'Z2'},TIPO_OPER={'1.Vendas','7.ExtDev'}>} VALOR_RECEITA)",
+     "label": "Rangel__FatSemana"
+    },
+    {
+     "expression": "Sum({1<REPRESENTANTE={'ANDELVAN RANGEL'},Ano={$(=Year(Floor(WeekEnd(Today(),-1,0))))},Mês={$(=Month(Floor(WeekEnd(Today(),-1,0))))}>} Valor_Meta_Budget)*NetWorkDays(RangeMax(WeekStart(Today(),-1,0),MonthStart(Floor(WeekEnd(Today(),-1,0)))),Floor(WeekEnd(Today(),-1,0)))/NetWorkDays(MonthStart(Floor(WeekEnd(Today(),-1,0))),MonthEnd(Floor(WeekEnd(Today(),-1,0))))+If(Month(WeekStart(Today(),-1,0))<>Month(Floor(WeekEnd(Today(),-1,0))),Sum({1<REPRESENTANTE={'ANDELVAN RANGEL'},Ano={$(=Year(WeekStart(Today(),-1,0)))},Mês={$(=Month(WeekStart(Today(),-1,0)))}>} Valor_Meta_Budget)*NetWorkDays(WeekStart(Today(),-1,0),MonthEnd(WeekStart(Today(),-1,0)))/NetWorkDays(MonthStart(WeekStart(Today(),-1,0)),MonthEnd(WeekStart(Today(),-1,0))),0)",
+     "label": "Rangel__MetaSemana"
+    },
+    {
+     "expression": "Date(WeekStart(Today(),-1,0),'DD/MM')",
+     "label": "SemanaInicio"
+    },
+    {
+     "expression": "Date(Floor(WeekEnd(Today(),-1,0)),'DD/MM')",
+     "label": "SemanaFim"
+    },
+    {
+     "expression": "Date(Today(),'DD/MM/YYYY')",
+     "label": "Hoje"
+    }
+   ]
+  },
+  "semana": {
+   "appId": "c4afa8c1-1f3b-4444-b9f8-9f4d82e516e1",
+   "chartType": "table",
+   "dimensions": [],
+   "measures": [
+    {
+     "expression": "Count({1<Gerente_Time_ATUAL={'LUCAS ENRICO GREGOL'},DIAS_PRIFAT={\">=$(=Today()-Floor(WeekEnd(Today(),-1,0)))<=$(=Today()-WeekStart(Today(),-1,0))\"}>} distinct CODGRUPO)",
+     "label": "Area__Novos"
+    },
+    {
+     "expression": "Count({1<Gerente_Time_ATUAL={'LUCAS ENRICO GREGOL'},[Reativou?]={'Sim'},TIPO_OPER={'1.Vendas'},DATA_EMISSAO={\"=Floor(Num(DATA_EMISSAO))>=$(=Num(WeekStart(Today(),-1,0))) and Floor(Num(DATA_EMISSAO))<=$(=Num(Floor(WeekEnd(Today(),-1,0))))\"}>} distinct CODGRUPO)",
+     "label": "Area__Reativados"
+    },
+    {
+     "expression": "Count({1<Gerente_Time_ATUAL={'LUCAS ENRICO GREGOL'},DT_INATIVACAO={\"=Floor(Num(DT_INATIVACAO))>=$(=Num(WeekStart(Today(),-1,0))) and Floor(Num(DT_INATIVACAO))<=$(=Num(Floor(WeekEnd(Today(),-1,0))))\"}>} distinct CODGRUPO)",
+     "label": "Area__Inativados"
+    },
+    {
+     "expression": "Count({1<Gerente_Time_ATUAL={'LUCAS ENRICO GREGOL'},Time_ATUAL={\"*BOINAS*\",\"*BEHIKES*\"},DIAS_PRIFAT={\">=$(=Today()-Floor(WeekEnd(Today(),-1,0)))<=$(=Today()-WeekStart(Today(),-1,0))\"}>} distinct CODGRUPO)",
+     "label": "Marvin__Novos"
+    },
+    {
+     "expression": "Count({1<Gerente_Time_ATUAL={'LUCAS ENRICO GREGOL'},Time_ATUAL={\"*BOINAS*\",\"*BEHIKES*\"},[Reativou?]={'Sim'},TIPO_OPER={'1.Vendas'},DATA_EMISSAO={\"=Floor(Num(DATA_EMISSAO))>=$(=Num(WeekStart(Today(),-1,0))) and Floor(Num(DATA_EMISSAO))<=$(=Num(Floor(WeekEnd(Today(),-1,0))))\"}>} distinct CODGRUPO)",
+     "label": "Marvin__Reativados"
+    },
+    {
+     "expression": "Count({1<Gerente_Time_ATUAL={'LUCAS ENRICO GREGOL'},Time_ATUAL={\"*BOINAS*\",\"*BEHIKES*\"},DT_INATIVACAO={\"=Floor(Num(DT_INATIVACAO))>=$(=Num(WeekStart(Today(),-1,0))) and Floor(Num(DT_INATIVACAO))<=$(=Num(Floor(WeekEnd(Today(),-1,0))))\"}>} distinct CODGRUPO)",
+     "label": "Marvin__Inativados"
+    },
+    {
+     "expression": "Count({1<Gerente_Time_ATUAL={'LUCAS ENRICO GREGOL'},Time_ATUAL={\"*Aline Lins*\"},DIAS_PRIFAT={\">=$(=Today()-Floor(WeekEnd(Today(),-1,0)))<=$(=Today()-WeekStart(Today(),-1,0))\"}>} distinct CODGRUPO)",
+     "label": "Aline__Novos"
+    },
+    {
+     "expression": "Count({1<Gerente_Time_ATUAL={'LUCAS ENRICO GREGOL'},Time_ATUAL={\"*Aline Lins*\"},[Reativou?]={'Sim'},TIPO_OPER={'1.Vendas'},DATA_EMISSAO={\"=Floor(Num(DATA_EMISSAO))>=$(=Num(WeekStart(Today(),-1,0))) and Floor(Num(DATA_EMISSAO))<=$(=Num(Floor(WeekEnd(Today(),-1,0))))\"}>} distinct CODGRUPO)",
+     "label": "Aline__Reativados"
+    },
+    {
+     "expression": "Count({1<Gerente_Time_ATUAL={'LUCAS ENRICO GREGOL'},Time_ATUAL={\"*Aline Lins*\"},DT_INATIVACAO={\"=Floor(Num(DT_INATIVACAO))>=$(=Num(WeekStart(Today(),-1,0))) and Floor(Num(DT_INATIVACAO))<=$(=Num(Floor(WeekEnd(Today(),-1,0))))\"}>} distinct CODGRUPO)",
+     "label": "Aline__Inativados"
+    },
+    {
+     "expression": "Count({1<Gerente_Time_ATUAL={'LUCAS ENRICO GREGOL'},Time_ATUAL={\"*Raphael*\"},DIAS_PRIFAT={\">=$(=Today()-Floor(WeekEnd(Today(),-1,0)))<=$(=Today()-WeekStart(Today(),-1,0))\"}>} distinct CODGRUPO)",
+     "label": "Raphael__Novos"
+    },
+    {
+     "expression": "Count({1<Gerente_Time_ATUAL={'LUCAS ENRICO GREGOL'},Time_ATUAL={\"*Raphael*\"},[Reativou?]={'Sim'},TIPO_OPER={'1.Vendas'},DATA_EMISSAO={\"=Floor(Num(DATA_EMISSAO))>=$(=Num(WeekStart(Today(),-1,0))) and Floor(Num(DATA_EMISSAO))<=$(=Num(Floor(WeekEnd(Today(),-1,0))))\"}>} distinct CODGRUPO)",
+     "label": "Raphael__Reativados"
+    },
+    {
+     "expression": "Count({1<Gerente_Time_ATUAL={'LUCAS ENRICO GREGOL'},Time_ATUAL={\"*Raphael*\"},DT_INATIVACAO={\"=Floor(Num(DT_INATIVACAO))>=$(=Num(WeekStart(Today(),-1,0))) and Floor(Num(DT_INATIVACAO))<=$(=Num(Floor(WeekEnd(Today(),-1,0))))\"}>} distinct CODGRUPO)",
+     "label": "Raphael__Inativados"
+    },
+    {
+     "expression": "Count({1<Gerente_Time_ATUAL={'LUCAS ENRICO GREGOL'},Time_ATUAL={\"*Tiago*\"},DIAS_PRIFAT={\">=$(=Today()-Floor(WeekEnd(Today(),-1,0)))<=$(=Today()-WeekStart(Today(),-1,0))\"}>} distinct CODGRUPO)",
+     "label": "Tiago__Novos"
+    },
+    {
+     "expression": "Count({1<Gerente_Time_ATUAL={'LUCAS ENRICO GREGOL'},Time_ATUAL={\"*Tiago*\"},[Reativou?]={'Sim'},TIPO_OPER={'1.Vendas'},DATA_EMISSAO={\"=Floor(Num(DATA_EMISSAO))>=$(=Num(WeekStart(Today(),-1,0))) and Floor(Num(DATA_EMISSAO))<=$(=Num(Floor(WeekEnd(Today(),-1,0))))\"}>} distinct CODGRUPO)",
+     "label": "Tiago__Reativados"
+    },
+    {
+     "expression": "Count({1<Gerente_Time_ATUAL={'LUCAS ENRICO GREGOL'},Time_ATUAL={\"*Tiago*\"},DT_INATIVACAO={\"=Floor(Num(DT_INATIVACAO))>=$(=Num(WeekStart(Today(),-1,0))) and Floor(Num(DT_INATIVACAO))<=$(=Num(Floor(WeekEnd(Today(),-1,0))))\"}>} distinct CODGRUPO)",
+     "label": "Tiago__Inativados"
+    }
+   ]
+  },
+  "churn": {
+   "appId": "0573a033-8997-4605-93f7-5f74c51cb768",
+   "chartType": "table",
+   "dimensions": [],
+   "measures": [
+    {
+     "expression": "Count({1<Agrupador_Time={\"VENDAS EXTERNAS*\"},Data={\"=Floor(Num(Data))=$(=Num(MonthStart(Today(),-1)))\"},Status={'Inativou no Mês'}>} distinct CODGRUPO)",
+     "label": "Area__M1__Inativados"
+    },
+    {
+     "expression": "Count({1<Agrupador_Time={\"VENDAS EXTERNAS*\"},Data={\"=Floor(Num(Data))=$(=Num(MonthStart(Today(),-1)))\"},Status={'Ativo Mês Anterior'}>} distinct CODGRUPO)",
+     "label": "Area__M1__AtivosMesAnterior"
+    },
+    {
+     "expression": "Count({1<Time={\"*BOINAS*\",\"*BEHIKES*\"},Data={\"=Floor(Num(Data))=$(=Num(MonthStart(Today(),-1)))\"},Status={'Inativou no Mês'}>} distinct CODGRUPO)",
+     "label": "Marvin__M1__Inativados"
+    },
+    {
+     "expression": "Count({1<Time={\"*BOINAS*\",\"*BEHIKES*\"},Data={\"=Floor(Num(Data))=$(=Num(MonthStart(Today(),-1)))\"},Status={'Ativo Mês Anterior'}>} distinct CODGRUPO)",
+     "label": "Marvin__M1__AtivosMesAnterior"
+    },
+    {
+     "expression": "Count({1<Time={\"*Aline Lins*\"},Data={\"=Floor(Num(Data))=$(=Num(MonthStart(Today(),-1)))\"},Status={'Inativou no Mês'}>} distinct CODGRUPO)",
+     "label": "Aline__M1__Inativados"
+    },
+    {
+     "expression": "Count({1<Time={\"*Aline Lins*\"},Data={\"=Floor(Num(Data))=$(=Num(MonthStart(Today(),-1)))\"},Status={'Ativo Mês Anterior'}>} distinct CODGRUPO)",
+     "label": "Aline__M1__AtivosMesAnterior"
+    },
+    {
+     "expression": "Count({1<Time={\"*Raphael*\"},Data={\"=Floor(Num(Data))=$(=Num(MonthStart(Today(),-1)))\"},Status={'Inativou no Mês'}>} distinct CODGRUPO)",
+     "label": "Raphael__M1__Inativados"
+    },
+    {
+     "expression": "Count({1<Time={\"*Raphael*\"},Data={\"=Floor(Num(Data))=$(=Num(MonthStart(Today(),-1)))\"},Status={'Ativo Mês Anterior'}>} distinct CODGRUPO)",
+     "label": "Raphael__M1__AtivosMesAnterior"
+    },
+    {
+     "expression": "Count({1<Time={\"*Tiago*\"},Data={\"=Floor(Num(Data))=$(=Num(MonthStart(Today(),-1)))\"},Status={'Inativou no Mês'}>} distinct CODGRUPO)",
+     "label": "Tiago__M1__Inativados"
+    },
+    {
+     "expression": "Count({1<Time={\"*Tiago*\"},Data={\"=Floor(Num(Data))=$(=Num(MonthStart(Today(),-1)))\"},Status={'Ativo Mês Anterior'}>} distinct CODGRUPO)",
+     "label": "Tiago__M1__AtivosMesAnterior"
+    },
+    {
+     "expression": "Date(MonthStart(Today(),-1),'YYYY-MM')",
+     "label": "M1__Mes"
+    },
+    {
+     "expression": "Count({1<Agrupador_Time={\"VENDAS EXTERNAS*\"},Data={\"=Floor(Num(Data))=$(=Num(MonthStart(Today(),-2)))\"},Status={'Inativou no Mês'}>} distinct CODGRUPO)",
+     "label": "Area__M2__Inativados"
+    },
+    {
+     "expression": "Count({1<Agrupador_Time={\"VENDAS EXTERNAS*\"},Data={\"=Floor(Num(Data))=$(=Num(MonthStart(Today(),-2)))\"},Status={'Ativo Mês Anterior'}>} distinct CODGRUPO)",
+     "label": "Area__M2__AtivosMesAnterior"
+    },
+    {
+     "expression": "Count({1<Time={\"*BOINAS*\",\"*BEHIKES*\"},Data={\"=Floor(Num(Data))=$(=Num(MonthStart(Today(),-2)))\"},Status={'Inativou no Mês'}>} distinct CODGRUPO)",
+     "label": "Marvin__M2__Inativados"
+    },
+    {
+     "expression": "Count({1<Time={\"*BOINAS*\",\"*BEHIKES*\"},Data={\"=Floor(Num(Data))=$(=Num(MonthStart(Today(),-2)))\"},Status={'Ativo Mês Anterior'}>} distinct CODGRUPO)",
+     "label": "Marvin__M2__AtivosMesAnterior"
+    },
+    {
+     "expression": "Count({1<Time={\"*Aline Lins*\"},Data={\"=Floor(Num(Data))=$(=Num(MonthStart(Today(),-2)))\"},Status={'Inativou no Mês'}>} distinct CODGRUPO)",
+     "label": "Aline__M2__Inativados"
+    },
+    {
+     "expression": "Count({1<Time={\"*Aline Lins*\"},Data={\"=Floor(Num(Data))=$(=Num(MonthStart(Today(),-2)))\"},Status={'Ativo Mês Anterior'}>} distinct CODGRUPO)",
+     "label": "Aline__M2__AtivosMesAnterior"
+    },
+    {
+     "expression": "Count({1<Time={\"*Raphael*\"},Data={\"=Floor(Num(Data))=$(=Num(MonthStart(Today(),-2)))\"},Status={'Inativou no Mês'}>} distinct CODGRUPO)",
+     "label": "Raphael__M2__Inativados"
+    },
+    {
+     "expression": "Count({1<Time={\"*Raphael*\"},Data={\"=Floor(Num(Data))=$(=Num(MonthStart(Today(),-2)))\"},Status={'Ativo Mês Anterior'}>} distinct CODGRUPO)",
+     "label": "Raphael__M2__AtivosMesAnterior"
+    },
+    {
+     "expression": "Count({1<Time={\"*Tiago*\"},Data={\"=Floor(Num(Data))=$(=Num(MonthStart(Today(),-2)))\"},Status={'Inativou no Mês'}>} distinct CODGRUPO)",
+     "label": "Tiago__M2__Inativados"
+    },
+    {
+     "expression": "Count({1<Time={\"*Tiago*\"},Data={\"=Floor(Num(Data))=$(=Num(MonthStart(Today(),-2)))\"},Status={'Ativo Mês Anterior'}>} distinct CODGRUPO)",
+     "label": "Tiago__M2__AtivosMesAnterior"
+    },
+    {
+     "expression": "Date(MonthStart(Today(),-2),'YYYY-MM')",
+     "label": "M2__Mes"
+    },
+    {
+     "expression": "Count({1<Agrupador_Time={\"VENDAS EXTERNAS*\"},Data={\"=Floor(Num(Data))=$(=Num(MonthStart(Today(),-3)))\"},Status={'Inativou no Mês'}>} distinct CODGRUPO)",
+     "label": "Area__M3__Inativados"
+    },
+    {
+     "expression": "Count({1<Agrupador_Time={\"VENDAS EXTERNAS*\"},Data={\"=Floor(Num(Data))=$(=Num(MonthStart(Today(),-3)))\"},Status={'Ativo Mês Anterior'}>} distinct CODGRUPO)",
+     "label": "Area__M3__AtivosMesAnterior"
+    },
+    {
+     "expression": "Count({1<Time={\"*BOINAS*\",\"*BEHIKES*\"},Data={\"=Floor(Num(Data))=$(=Num(MonthStart(Today(),-3)))\"},Status={'Inativou no Mês'}>} distinct CODGRUPO)",
+     "label": "Marvin__M3__Inativados"
+    },
+    {
+     "expression": "Count({1<Time={\"*BOINAS*\",\"*BEHIKES*\"},Data={\"=Floor(Num(Data))=$(=Num(MonthStart(Today(),-3)))\"},Status={'Ativo Mês Anterior'}>} distinct CODGRUPO)",
+     "label": "Marvin__M3__AtivosMesAnterior"
+    },
+    {
+     "expression": "Count({1<Time={\"*Aline Lins*\"},Data={\"=Floor(Num(Data))=$(=Num(MonthStart(Today(),-3)))\"},Status={'Inativou no Mês'}>} distinct CODGRUPO)",
+     "label": "Aline__M3__Inativados"
+    },
+    {
+     "expression": "Count({1<Time={\"*Aline Lins*\"},Data={\"=Floor(Num(Data))=$(=Num(MonthStart(Today(),-3)))\"},Status={'Ativo Mês Anterior'}>} distinct CODGRUPO)",
+     "label": "Aline__M3__AtivosMesAnterior"
+    },
+    {
+     "expression": "Count({1<Time={\"*Raphael*\"},Data={\"=Floor(Num(Data))=$(=Num(MonthStart(Today(),-3)))\"},Status={'Inativou no Mês'}>} distinct CODGRUPO)",
+     "label": "Raphael__M3__Inativados"
+    },
+    {
+     "expression": "Count({1<Time={\"*Raphael*\"},Data={\"=Floor(Num(Data))=$(=Num(MonthStart(Today(),-3)))\"},Status={'Ativo Mês Anterior'}>} distinct CODGRUPO)",
+     "label": "Raphael__M3__AtivosMesAnterior"
+    },
+    {
+     "expression": "Count({1<Time={\"*Tiago*\"},Data={\"=Floor(Num(Data))=$(=Num(MonthStart(Today(),-3)))\"},Status={'Inativou no Mês'}>} distinct CODGRUPO)",
+     "label": "Tiago__M3__Inativados"
+    },
+    {
+     "expression": "Count({1<Time={\"*Tiago*\"},Data={\"=Floor(Num(Data))=$(=Num(MonthStart(Today(),-3)))\"},Status={'Ativo Mês Anterior'}>} distinct CODGRUPO)",
+     "label": "Tiago__M3__AtivosMesAnterior"
+    },
+    {
+     "expression": "Date(MonthStart(Today(),-3),'YYYY-MM')",
+     "label": "M3__Mes"
+    },
+    {
+     "expression": "Count({1<Agrupador_Time={\"VENDAS EXTERNAS*\"},Data={\"=Floor(Num(Data))=$(=Num(MonthStart(Today(),-4)))\"},Status={'Inativou no Mês'}>} distinct CODGRUPO)",
+     "label": "Area__M4__Inativados"
+    },
+    {
+     "expression": "Count({1<Agrupador_Time={\"VENDAS EXTERNAS*\"},Data={\"=Floor(Num(Data))=$(=Num(MonthStart(Today(),-4)))\"},Status={'Ativo Mês Anterior'}>} distinct CODGRUPO)",
+     "label": "Area__M4__AtivosMesAnterior"
+    },
+    {
+     "expression": "Count({1<Time={\"*BOINAS*\",\"*BEHIKES*\"},Data={\"=Floor(Num(Data))=$(=Num(MonthStart(Today(),-4)))\"},Status={'Inativou no Mês'}>} distinct CODGRUPO)",
+     "label": "Marvin__M4__Inativados"
+    },
+    {
+     "expression": "Count({1<Time={\"*BOINAS*\",\"*BEHIKES*\"},Data={\"=Floor(Num(Data))=$(=Num(MonthStart(Today(),-4)))\"},Status={'Ativo Mês Anterior'}>} distinct CODGRUPO)",
+     "label": "Marvin__M4__AtivosMesAnterior"
+    },
+    {
+     "expression": "Count({1<Time={\"*Aline Lins*\"},Data={\"=Floor(Num(Data))=$(=Num(MonthStart(Today(),-4)))\"},Status={'Inativou no Mês'}>} distinct CODGRUPO)",
+     "label": "Aline__M4__Inativados"
+    },
+    {
+     "expression": "Count({1<Time={\"*Aline Lins*\"},Data={\"=Floor(Num(Data))=$(=Num(MonthStart(Today(),-4)))\"},Status={'Ativo Mês Anterior'}>} distinct CODGRUPO)",
+     "label": "Aline__M4__AtivosMesAnterior"
+    },
+    {
+     "expression": "Count({1<Time={\"*Raphael*\"},Data={\"=Floor(Num(Data))=$(=Num(MonthStart(Today(),-4)))\"},Status={'Inativou no Mês'}>} distinct CODGRUPO)",
+     "label": "Raphael__M4__Inativados"
+    },
+    {
+     "expression": "Count({1<Time={\"*Raphael*\"},Data={\"=Floor(Num(Data))=$(=Num(MonthStart(Today(),-4)))\"},Status={'Ativo Mês Anterior'}>} distinct CODGRUPO)",
+     "label": "Raphael__M4__AtivosMesAnterior"
+    },
+    {
+     "expression": "Count({1<Time={\"*Tiago*\"},Data={\"=Floor(Num(Data))=$(=Num(MonthStart(Today(),-4)))\"},Status={'Inativou no Mês'}>} distinct CODGRUPO)",
+     "label": "Tiago__M4__Inativados"
+    },
+    {
+     "expression": "Count({1<Time={\"*Tiago*\"},Data={\"=Floor(Num(Data))=$(=Num(MonthStart(Today(),-4)))\"},Status={'Ativo Mês Anterior'}>} distinct CODGRUPO)",
+     "label": "Tiago__M4__AtivosMesAnterior"
+    },
+    {
+     "expression": "Date(MonthStart(Today(),-4),'YYYY-MM')",
+     "label": "M4__Mes"
+    }
+   ]
+  }
+ }
+}
