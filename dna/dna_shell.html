@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DNA Dellamed – Vendas Externas</title>
+<style>
+:root{--color-fg:#1d2330;--color-fg-muted:#5d6577;--color-bg:#f6f7f9;--color-panel:#ffffff;--color-border-line:#e1e4ea;--color-ok:#1f7a4d;--color-warn:#c48a0a;--color-bad:#b3261e;
+--cds-surface-popover:#ffffff;--cds-border:#e1e4ea;--cds-shadow-popover:0 4px 16px rgba(0,0,0,.12);--cds-text-secondary:#5d6577;--cds-chart-grid:#edf0f4;--cds-chart-axis:#c9ced8;--cds-chart-muted:#9aa3b4;
+--c1:#2f5fd0;--c2:#13856f;--c3:#c2571a;--c4:#8a4fbf;--c5:#b8336a;
+--font-anthropic-sans:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--font-anthropic-serif:Georgia,"Times New Roman",serif;
+--cds-font-size-caption:12px;--cds-font-size-body:14px;--cds-font-size-heading:16px;--cds-font-size-title:26px;--cds-font-weight-medium:600;
+--cds-gap-xs:4px;--cds-gap-sm:8px;--cds-gap-md:16px;--cds-gap-lg:24px;--cds-pad-xs:4px;--cds-pad-sm:8px;--cds-pad-md:12px;--cds-pad-lg:16px;--cds-radius:8px;color-scheme:light}
+@media (prefers-color-scheme: dark){:root{--color-fg:#e7eaf0;--color-fg-muted:#a0a8b8;--color-bg:#14171d;--color-panel:#1c2028;--color-border-line:#2e3440;--color-ok:#5cc58f;--color-warn:#e3a547;--color-bad:#f07b72;--cds-surface-popover:#262b35;--cds-border:#2e3440;--cds-text-secondary:#a0a8b8;--cds-chart-grid:#272c36;--cds-chart-axis:#3a4150;--cds-chart-muted:#6c7588;--c1:#7aa0f5;--c2:#4fc3a6;--c3:#f0a060;--c4:#c39af0;--c5:#f08aae;color-scheme:dark}}
+body{margin:0;background:var(--color-bg);color:var(--color-fg);font:14px var(--font-anthropic-sans)}
+#dash-root{max-width:1400px;margin:0 auto;padding:24px max(16px,env(safe-area-inset-left,0px)) 40px max(16px,env(safe-area-inset-right,0px))}
+[hidden]{display:none!important}
+.dna-pub{color:var(--color-fg-muted);font-size:12px;margin-top:24px}
+</style>
+<script src="d3.min.js"></script>
+<!--DATA-->
+<script>
+(function(){
+  const raw=JSON.parse(document.getElementById('dna-dados').textContent);
+  const loaders={},calcs={},draws=[],subs=[],cache={};
+  const rowsOf=r=>Array.isArray(r)?r:(r&&r.rows)||(r&&r.data)||[];
+  const data=(id)=>{
+    if(cache[id])return cache[id];
+    try{
+      let v;
+      if(calcs[id]){const c=calcs[id];v=c.fn(...c.inputs.map(i=>data(i).data));}
+      else if(loaders[id]){v=rowsOf(loaders[id].fn({answer:raw[id]}));}
+      else v=rowsOf(raw[id]);
+      return cache[id]={status:'ok',data:v};
+    }catch(e){console.error(id,e);return cache[id]={status:'error',data:calcs[id]?null:[],message:String(e)};}
+  };
+  const runDraws=()=>{subs.forEach(f=>f());draws.forEach(([n,fn])=>document.querySelectorAll('[data-draw="'+n+'"]').forEach(el=>{try{fn(el)}catch(e){console.error(n,e)}}));document.querySelectorAll('.dash-skeleton').forEach(el=>el.classList.remove('dash-skeleton'));};
+  window.dash={
+    data,loader:(id,o)=>{loaders[id]=o},calc:(id,o)=>{calcs[id]=o},
+    draw:(n,fn)=>{if(typeof fn==='function')draws.push([n,fn]);else if(fn&&fn.update)draws.push([n,el=>fn.update(el,fn.mount&&fn.mount(el))]);},
+    onData:(fn)=>subs.push(fn),params:()=>({}),setParams:()=>{},resetParams:()=>{},setLink:()=>{},refresh:()=>{},
+    colors:['var(--c1)','var(--c2)','var(--c3)','var(--c4)','var(--c5)']
+  };
+  window.addEventListener('DOMContentLoaded',runDraws);
+  let t;window.addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(runDraws,150)});
+})();
+</script>
+</head><body>
+<div id="dash-root">
+<!--PAGE-->
+<p class="dna-pub">Dados do Qlik publicados em <!--PUB-->.</p>
+</div>
+</body></html>

@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DNA Dellamed – Vendas Externas</title>
+<style>
+:root{--color-fg:#1d2330;--color-fg-muted:#5d6577;--color-bg:#f6f7f9;--color-panel:#ffffff;--color-border-line:#e1e4ea;--color-ok:#1f7a4d;--color-warn:#c48a0a;--color-bad:#b3261e;
+--cds-surface-popover:#ffffff;--cds-border:#e1e4ea;--cds-shadow-popover:0 4px 16px rgba(0,0,0,.12);--cds-text-secondary:#5d6577;--cds-chart-grid:#edf0f4;--cds-chart-axis:#c9ced8;--cds-chart-muted:#9aa3b4;
+--c1:#2f5fd0;--c2:#13856f;--c3:#c2571a;--c4:#8a4fbf;--c5:#b8336a;
+--font-anthropic-sans:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--font-anthropic-serif:Georgia,"Times New Roman",serif;
+--cds-font-size-caption:12px;--cds-font-size-body:14px;--cds-font-size-heading:16px;--cds-font-size-title:26px;--cds-font-weight-medium:600;
+--cds-gap-xs:4px;--cds-gap-sm:8px;--cds-gap-md:16px;--cds-gap-lg:24px;--cds-pad-xs:4px;--cds-pad-sm:8px;--cds-pad-md:12px;--cds-pad-lg:16px;--cds-radius:8px;color-scheme:light}
+@media (prefers-color-scheme: dark){:root{--color-fg:#e7eaf0;--color-fg-muted:#a0a8b8;--color-bg:#14171d;--color-panel:#1c2028;--color-border-line:#2e3440;--color-ok:#5cc58f;--color-warn:#e3a547;--color-bad:#f07b72;--cds-surface-popover:#262b35;--cds-border:#2e3440;--cds-text-secondary:#a0a8b8;--cds-chart-grid:#272c36;--cds-chart-axis:#3a4150;--cds-chart-muted:#6c7588;--c1:#7aa0f5;--c2:#4fc3a6;--c3:#f0a060;--c4:#c39af0;--c5:#f08aae;color-scheme:dark}}
+body{margin:0;background:var(--color-bg);color:var(--color-fg);font:14px var(--font-anthropic-sans)}
+#dash-root{max-width:1400px;margin:0 auto;padding:24px max(16px,env(safe-area-inset-left,0px)) 40px max(16px,env(safe-area-inset-right,0px))}
+[hidden]{display:none!important}
+.dna-pub{color:var(--color-fg-muted);font-size:12px;margin-top:24px}
+</style>
+<script src="d3.min.js"></script>
+<script type="application/json" id="dna-dados">{"vendas": {"data": {"columns": ["Area__FatMes", "Area__MetaMes", "Area__FatSemana", "Area__MetaSemana", "Area__Margem", "Marvin__FatMes", "Marvin__MetaMes", "Marvin__FatSemana", "Marvin__MetaSemana", "Marvin__Margem", "TurbON__FatMes", "TurbON__MetaMes", "TurbON__FatSemana", "TurbON__MetaSemana", "TurbON__Margem", "Aline__FatMes", "Aline__MetaMes", "Aline__FatSemana", "Aline__MetaSemana", "Aline__Margem", "Raphael__FatMes", "Raphael__MetaMes", "Raphael__FatSemana", "Raphael__MetaSemana", "Raphael__Margem", "Tiago__FatMes", "Tiago__MetaMes", "Tiago__FatSemana", "Tiago__MetaSemana", "Tiago__Margem", "Patricia__FatMes", "Patricia__MetaMes", "Patricia__FatSemana", "Patricia__MetaSemana", "Rangel__FatMes", "Rangel__MetaMes", "Rangel__FatSemana", "Rangel__MetaSemana", "SemanaInicio", "SemanaFim", "Hoje"], "data": [[9168581.879999992, 25490000, 5361816.039999997, 5541304.347826087, 0.38142357188799303, 3837662.7499999995, 10188000, 2200543.2899999986, 2214782.6086956523, 0.37593008476058853, 3231030.1599999988, 10692000, 2272850.449999999, 2324347.8260869565, 0.2988613277289687, 405181.26, 670000, 221463.23, 145652.1739130435, 0.21337105853934596, 228973.72999999998, 360000, 71568.31000000001, 78260.86956521739, 0.25732067167555955, 235354.85, 470000, 168568.48, 102173.91304347826, 0.21309367848859395, 32742.08, 60000, 9097.08, 13043.478260869566, 61363.8, 80000, 26382.310000000005, 17391.304347826088, "14/12", "20/12", "21/12/2026"]]}}, "semana": {"data": {"columns": ["Area__Novos", "Area__Reativados", "Area__Inativados", "Marvin__Novos", "Marvin__Reativados", "Marvin__Inativados", "Aline__Novos", "Aline__Reativados", "Aline__Inativados", "Raphael__Novos", "Raphael__Reativados", "Raphael__Inativados", "Tiago__Novos", "Tiago__Reativados", "Tiago__Inativados"], "data": [[15, 23, 18, 5, 17, 10, 7, 6, 3, 0, 0, 4, 3, 0, 0]]}}, "churn": {"data": {"columns": ["Area__M1__Inativados", "Area__M1__AtivosMesAnterior", "Marvin__M1__Inativados", "Marvin__M1__AtivosMesAnterior", "Aline__M1__Inativados", "Aline__M1__AtivosMesAnterior", "Raphael__M1__Inativados", "Raphael__M1__AtivosMesAnterior", "Tiago__M1__Inativados", "Tiago__M1__AtivosMesAnterior", "M1__Mes", "Area__M2__Inativados", "Area__M2__AtivosMesAnterior", "Marvin__M2__Inativados", "Marvin__M2__AtivosMesAnterior", "Aline__M2__Inativados", "Aline__M2__AtivosMesAnterior", "Raphael__M2__Inativados", "Raphael__M2__AtivosMesAnterior", "Tiago__M2__Inativados", "Tiago__M2__AtivosMesAnterior", "M2__Mes", "Area__M3__Inativados", "Area__M3__AtivosMesAnterior", "Marvin__M3__Inativados", "Marvin__M3__AtivosMesAnterior", "Aline__M3__Inativados", "Aline__M3__AtivosMesAnterior", "Raphael__M3__Inativados", "Raphael__M3__AtivosMesAnterior", "Tiago__M3__Inativados", "Tiago__M3__AtivosMesAnterior", "M3__Mes", "Area__M4__Inativados", "Area__M4__AtivosMesAnterior", "Marvin__M4__Inativados", "Marvin__M4__AtivosMesAnterior", "Aline__M4__Inativados", "Aline__M4__AtivosMesAnterior", "Raphael__M4__Inativados", "Raphael__M4__AtivosMesAnterior", "Tiago__M4__Inativados", "Tiago__M4__AtivosMesAnterior", "M4__Mes"], "data": [[144, 1579, 57, 787, 55, 401, 15, 132, 8, 94, "2026-11", 94, 1483, 34, 767, 35, 361, 7, 120, 8, 83, "2026-10", 129, 1513, 52, 810, 35, 342, 11, 106, 21, 93, "2026-09", 151, 1431, 68, 797, 0, 0, 23, 118, 0, 0, "2026-08"]]}}}</script>
+<script>
+(function(){
+  const raw=JSON.parse(document.getElementById('dna-dados').textContent);
+  const loaders={},calcs={},draws=[],subs=[],cache={};
+  const rowsOf=r=>Array.isArray(r)?r:(r&&r.rows)||(r&&r.data)||[];
+  const data=(id)=>{
+    if(cache[id])return cache[id];
+    try{
+      let v;
+      if(calcs[id]){const c=calcs[id];v=c.fn(...c.inputs.map(i=>data(i).data));}
+      else if(loaders[id]){v=rowsOf(loaders[id].fn({answer:raw[id]}));}
+      else v=rowsOf(raw[id]);
+      return cache[id]={status:'ok',data:v};
+    }catch(e){console.error(id,e);return cache[id]={status:'error',data:calcs[id]?null:[],message:String(e)};}
+  };
+  const runDraws=()=>{subs.forEach(f=>f());draws.forEach(([n,fn])=>document.querySelectorAll('[data-draw="'+n+'"]').forEach(el=>{try{fn(el)}catch(e){console.error(n,e)}}));document.querySelectorAll('.dash-skeleton').forEach(el=>el.classList.remove('dash-skeleton'));};
+  window.dash={
+    data,loader:(id,o)=>{loaders[id]=o},calc:(id,o)=>{calcs[id]=o},
+    draw:(n,fn)=>{if(typeof fn==='function')draws.push([n,fn]);else if(fn&&fn.update)draws.push([n,el=>fn.update(el,fn.mount&&fn.mount(el))]);},
+    onData:(fn)=>subs.push(fn),params:()=>({}),setParams:()=>{},resetParams:()=>{},setLink:()=>{},refresh:()=>{},
+    colors:['var(--c1)','var(--c2)','var(--c3)','var(--c4)','var(--c5)']
+  };
+  window.addEventListener('DOMContentLoaded',runDraws);
+  let t;window.addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(runDraws,150)});
+})();
+</script>
+</head><body>
+<div id="dash-root">
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+.dna { display:flex; flex-direction:column; gap:var(--cds-gap-lg); font-family:var(--font-anthropic-sans); color:var(--color-fg); }
+.dna h1 { font-family:var(--font-anthropic-serif); font-weight:400; font-size:var(--cds-font-size-title); margin:0; }
+.dna h2 { font-size:var(--cds-font-size-heading); font-weight:var(--cds-font-weight-medium); margin:0 0 var(--cds-gap-sm); }
+.dna-sub { color:var(--color-fg-muted); margin:var(--cds-gap-xs) 0 0; }
+.dna-take { margin:var(--cds-gap-sm) 0 0; }
+.dna-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:var(--cds-gap-md); }
+.dna-card { background:var(--color-panel); border:1px solid var(--color-border-line); border-radius:var(--cds-radius); padding:var(--cds-pad-lg); display:flex; flex-direction:column; gap:var(--cds-gap-xs); min-height:104px; }
+.dna-card .lbl { color:var(--color-fg-muted); font-size:var(--cds-font-size-caption); }
+.dna-card .big { font-family:var(--font-anthropic-serif); font-weight:400; font-size:var(--cds-font-size-title); font-variant-numeric:tabular-nums; }
+.dna-card .note { color:var(--color-fg-muted); font-size:var(--cds-font-size-caption); font-variant-numeric:tabular-nums; }
+.dna-panel { background:var(--color-panel); border:1px solid var(--color-border-line); border-radius:var(--cds-radius); padding:var(--cds-pad-lg); }
+.dna-scroll { overflow-x:auto; }
+.dna-table { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; }
+.dna-table th { text-align:left; color:var(--color-fg-muted); font-weight:var(--cds-font-weight-medium); font-size:var(--cds-font-size-caption); padding:var(--cds-pad-xs) var(--cds-pad-sm); border-bottom:1px solid var(--color-border-line); white-space:nowrap; }
+.dna-table th.grp { text-align:center; border-bottom:1px solid var(--color-border-line); }
+.dna-table td { padding:var(--cds-pad-sm); border-bottom:1px solid var(--color-border-line); white-space:nowrap; }
+.dna-table .num { text-align:right; }
+.dna-table tr.sep td { background:color-mix(in srgb, var(--color-fg) 4%, transparent); font-weight:var(--cds-font-weight-medium); font-size:var(--cds-font-size-caption); color:var(--color-fg-muted); }
+.dna-dot { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px; }
+.dna-ok { background:var(--color-ok); } .dna-warn { background:var(--color-warn); } .dna-bad { background:var(--color-bad); } .dna-na { background:var(--color-border-line); }
+.dna-legend { display:flex; flex-wrap:wrap; gap:var(--cds-gap-md); color:var(--color-fg-muted); font-size:var(--cds-font-size-caption); margin-top:var(--cds-gap-sm); }
+.dna-chart { position:relative; min-height:260px; }
+.dna-tip { position:absolute; pointer-events:none; background:var(--cds-surface-popover); border:1px solid var(--cds-border); box-shadow:var(--cds-shadow-popover); border-radius:var(--cds-radius); padding:6px 8px; font-size:var(--cds-font-size-caption); white-space:nowrap; }
+.dna-chart text { fill:var(--cds-text-secondary); font-size:var(--cds-font-size-caption); }
+.dna-err { color:var(--color-bad); font-size:var(--cds-font-size-caption); }
+.dna-foot { color:var(--color-fg-muted); font-size:var(--cds-font-size-caption); margin:var(--cds-gap-sm) 0 0; }
+.dna details { color:var(--color-fg-muted); font-size:var(--cds-font-size-caption); }
+.dna details li { margin:4px 0; }
+</style>
+
+<div class="dna">
+  <header id="topo">
+    <h1>DNA Dellamed – Vendas Externas</h1>
+    <p class="dna-sub">Semana de <span data-draw="semIni" data-source="vendas" data-field="SemanaInicio" data-row="0">—</span> a <span data-draw="semFim" data-source="vendas" data-field="SemanaFim" data-row="0">—</span> e mês até <span data-draw="hoje" data-source="vendas" data-field="Hoje" data-row="0">—</span>, a partir do Qlik.</p>
+    <p class="dna-take" data-draw="takeaway" data-source="indicadores"></p>
+  </header>
+
+  <section id="area" data-embeddable>
+    <h2>Indicadores da área</h2>
+    <div class="dna-cards">
+      <div class="dna-card" id="card-semana" data-fetchpriority="high">
+        <span class="lbl">Semana anterior: realizado / meta proporcional</span>
+        <span class="big dash-skeleton" data-draw="pctSemArea" data-source="indicadores" data-field="PctSemana" data-where="Grupo=Area">—</span>
+        <span class="note"><span data-draw="fatSemArea" data-source="indicadores" data-field="FatSemana" data-where="Grupo=Area">—</span> de <span data-draw="metaSemArea" data-source="indicadores" data-field="MetaSemana" data-where="Grupo=Area">—</span></span>
+      </div>
+      <div class="dna-card" id="card-mes">
+        <span class="lbl">Mês: realizado / meta do mês</span>
+        <span class="big dash-skeleton" data-draw="pctMesArea" data-source="indicadores" data-field="PctMes" data-where="Grupo=Area">—</span>
+        <span class="note"><span data-draw="fatMesArea" data-source="indicadores" data-field="FatMes" data-where="Grupo=Area">—</span> de <span data-draw="metaMesArea" data-source="indicadores" data-field="MetaMes" data-where="Grupo=Area">—</span></span>
+      </div>
+      <div class="dna-card" id="card-margem">
+        <span class="lbl">Margem bruta dos pedidos do mês</span>
+        <span class="big dash-skeleton" data-draw="mgArea" data-source="indicadores" data-field="Margem" data-where="Grupo=Area">—</span>
+        <span class="note">≥ 45% verde · 40–44% amarelo · ≤ 39% vermelho</span>
+      </div>
+      <div class="dna-card" id="card-churn">
+        <span class="lbl">Churn do mês anterior (<span data-draw="mesAnt" data-source="churn" data-field="Mes" data-where="Grupo=Area&amp;Ordem=1">—</span>)</span>
+        <span class="big dash-skeleton" data-draw="churnArea" data-source="indicadores" data-field="ChurnMesAnterior" data-where="Grupo=Area">—</span>
+        <span class="note">Clientes que inativaram no mês sobre os ativos no início do mês</span>
+      </div>
+      <div class="dna-card" id="card-clientes">
+        <span class="lbl">Clientes na semana anterior</span>
+        <span class="big dash-skeleton" data-draw="novosArea" data-source="indicadores" data-field="NovosSemana" data-where="Grupo=Area">—</span>
+        <span class="note">novos · <span data-draw="reatArea" data-source="indicadores" data-field="ReativadosSemana" data-where="Grupo=Area">—</span> reativados · <span data-draw="inatArea" data-source="indicadores" data-field="InativadosSemana" data-where="Grupo=Area">—</span> inativados</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="cargos" class="dna-panel" data-embeddable>
+    <h2>Indicadores por cargo</h2>
+    <div class="dna-scroll">
+      <table class="dna-table" data-source="indicadores" data-row-key="Grupo">
+        <thead>
+          <tr><th colspan="3"></th><th class="grp" colspan="3">Semana anterior</th><th class="grp" colspan="3">Mês</th><th colspan="2"></th><th class="grp" colspan="3">Clientes na semana anterior</th></tr>
+          <tr>
+            <th data-field="Cargo">Cargo</th>
+            <th data-field="Responsavel">Responsável</th>
+            <th data-field="Escopo">Escopo</th>
+            <th class="num" data-field="FatSemana">Realizado</th>
+            <th class="num" data-field="MetaSemana">Meta prop.</th>
+            <th class="num" data-field="PctSemana">%</th>
+            <th class="num" data-field="FatMes">Realizado</th>
+            <th class="num" data-field="MetaMes">Meta mês</th>
+            <th class="num" data-field="PctMes">%</th>
+            <th class="num" data-field="Margem">Margem</th>
+            <th class="num" data-field="ChurnMesAnterior">Churn mês ant.</th>
+            <th class="num" data-field="NovosSemana">Novos</th>
+            <th class="num" data-field="ReativadosSemana">Reativados</th>
+            <th class="num" data-field="InativadosSemana">Inativados</th>
+          </tr>
+        </thead>
+        <tbody data-draw="tabela"></tbody>
+      </table>
+    </div>
+    <div class="dna-legend">
+      <span><span class="dna-dot dna-ok"></span>Meta ≥ 100% · margem ≥ 45%</span>
+      <span><span class="dna-dot dna-warn"></span>Meta 80–99% · margem 40–44%</span>
+      <span><span class="dna-dot dna-bad"></span>Meta &lt; 80% · margem ≤ 39%</span>
+    </div>
+    <p class="dna-foot">Meta proporcional da semana = meta budget do mês × dias úteis da semana ÷ dias úteis do mês. A sinaleira de meta vale para a semana; no mês o percentual é do mês inteiro, sem proporção. Margem: bruta dos pedidos para coordenação e supervisão; de contribuição sobre faturamento líquido para regionais.</p>
+  </section>
+
+  <section id="carteira" class="dna-panel" data-embeddable>
+    <h2>Churn mensal, últimos 4 meses fechados</h2>
+    <div class="dna-chart" data-draw="churnChart" data-source="churn" data-fetchpriority="low"></div>
+  </section>
+
+  <details id="notas">
+    <summary>Premissas e pendências</summary>
+    <ul>
+      <li>Semana anterior = segunda a domingo da semana que acabou. Quando ela cruza a virada do mês, a meta soma a parte proporcional de cada mês.</li>
+      <li>Área = times de Vendas Externas sob o gerente Lucas Gregol, sem representantes tipo Z2. Meta = meta budget.</li>
+      <li>Coordenador Marvin = times Marvin BOINAS + BEHIKES. O BEHIKES está sem meta budget no Qlik, então a meta vem só do BOINAS.</li>
+      <li>Supervisor Pedro = agrupador VENDAS EXTERNAS – TURBON (Turbon 3P + Key Account 1P), que no Qlik ainda está sob Felipe Fasoli.</li>
+      <li>Tati, Patrícia Arruda e João ainda não têm time regional no Qlik e ficam fora da tabela.</li>
+      <li>Clientes da semana (app Vendas Dellamed SAP, pela carteira atual): novos = primeiro faturamento na semana; reativados = faturamento marcado como reativação na semana; inativados = data de inativação caindo na semana.</li>
+      <li>Churn do mês anterior vem do app Histórico Status e Carteira Clientes: inativados no mês ÷ ativos no mês anterior.</li>
+    </ul>
+  </details>
+</div>
+
+<script>
+dash.loader('vendas', { description: 'Transforma a linha única do Qlik (colunas Grupo__Medida) em uma linha por grupo.', fn: ({answer}) => {
+  const a = answer && answer.data && answer.data.columns ? answer : (answer.result || answer);
+  const cols = a.data.columns, vals = a.data.data[0] || [];
+  const by = {}, extra = {};
+  cols.forEach((c, i) => { const p = c.split('__'); if (p.length === 2) { (by[p[0]] = by[p[0]] || { Grupo: p[0] })[p[1]] = vals[i]; } else extra[c] = vals[i]; });
+  const rows = Object.values(by).map(r => ({ ...r, ...extra }));
+  return { rows, columns: ['Grupo', 'FatMes', 'MetaMes', 'FatSemana', 'MetaSemana', 'Margem', 'SemanaInicio', 'SemanaFim', 'Hoje'] };
+}});
+dash.loader('semana', { description: 'Transforma a linha única do Qlik (colunas Grupo__Medida) em uma linha por grupo.', fn: ({answer}) => {
+  const a = answer && answer.data && answer.data.columns ? answer : (answer.result || answer);
+  const cols = a.data.columns, vals = a.data.data[0] || [];
+  const by = {};
+  cols.forEach((c, i) => { const [g, m] = c.split('__'); (by[g] = by[g] || { Grupo: g })[m] = vals[i]; });
+  return { rows: Object.values(by), columns: ['Grupo', 'Novos', 'Reativados', 'Inativados'] };
+}});
+dash.loader('churn', { description: 'Transforma a linha única do Qlik (colunas Grupo__Mk__Medida) em uma linha por grupo e mês; Ordem 1 = mês anterior.', fn: ({answer}) => {
+  const a = answer && answer.data && answer.data.columns ? answer : (answer.result || answer);
+  const cols = a.data.columns, vals = a.data.data[0] || [];
+  const mes = {}, by = {};
+  cols.forEach((c, i) => { const p = c.split('__'); if (p.length === 2) mes[p[0]] = vals[i]; });
+  cols.forEach((c, i) => { const p = c.split('__'); if (p.length === 3) { const k = p[0] + p[1]; (by[k] = by[k] || { Grupo: p[0], Ordem: Number(p[1].slice(1)) })[p[2]] = vals[i]; } });
+  const rows = Object.values(by).map(r => ({ ...r, Mes: mes['M' + r.Ordem], Churn: r.AtivosMesAnterior ? r.Inativados / r.AtivosMesAnterior : null }));
+  return { rows, columns: ['Grupo', 'Ordem', 'Mes', 'Inativados', 'AtivosMesAnterior', 'Churn'] };
+}});
+
+dash.calc('indicadores', {
+  title: 'Indicadores DNA por cargo',
+  description: 'Junta faturamento e meta (semana e mês), margem, churn do mês anterior e clientes da semana por grupo; % = realizado ÷ meta.',
+  inputs: ['vendas', 'semana', 'churn'],
+  fn: (vendas, semana, churn) => {
+    const v = g => vendas.find(r => r.Grupo === g) || {};
+    const s = g => semana.find(r => r.Grupo === g) || {};
+    const c = g => churn.find(r => r.Grupo === g && r.Ordem === 1) || {};
+    const div = (x, y) => (y ? Number(x) / Number(y) : null);
+    const defs = [
+      ['Area', 'Área', 'Vendas Externas', 'Todos os times', true],
+      ['Marvin', 'Coordenador', 'Marvin', 'Boinas + Behikes', true],
+      ['TurbON', 'Supervisor', 'Pedro', 'TurbON', false],
+      ['Aline', 'Supervisor regional', 'Aline', 'Representantes da regional', true],
+      ['Raphael', 'Supervisor regional', 'Raphael', 'Representantes da regional', true],
+      ['Tiago', 'Supervisor regional', 'Tiago', 'Representantes da regional', true],
+      ['Patricia', 'Outros', 'Patrícia', 'Novos Canais', false],
+      ['Rangel', 'Outros', 'Rangel', 'Carteira própria', false]
+    ];
+    return defs.map(([g, Cargo, Responsavel, Escopo, cli]) => {
+      const x = v(g), y = s(g), z = c(g);
+      return {
+        Grupo: g, Cargo, Responsavel, Escopo,
+        FatSemana: x.FatSemana ?? null, MetaSemana: x.MetaSemana ?? null, PctSemana: div(x.FatSemana, x.MetaSemana),
+        FatMes: x.FatMes ?? null, MetaMes: x.MetaMes ?? null, PctMes: div(x.FatMes, x.MetaMes),
+        Margem: x.Margem ?? null,
+        ChurnMesAnterior: cli && z.Churn != null ? z.Churn : null,
+        NovosSemana: cli ? (y.Novos ?? null) : null, ReativadosSemana: cli ? (y.Reativados ?? null) : null, InativadosSemana: cli ? (y.Inativados ?? null) : null
+      };
+    });
+  }
+});
+
+window.dnaFmt = {
+  brl: v => v == null || isNaN(v) ? '—' : 'R$ ' + (Math.abs(v) >= 1e6 ? (v / 1e6).toLocaleString('pt-BR', {maximumFractionDigits: 2}) + ' mi' : Math.abs(v) >= 1e3 ? (v / 1e3).toLocaleString('pt-BR', {maximumFractionDigits: 0}) + ' mil' : Number(v).toLocaleString('pt-BR', {maximumFractionDigits: 0})),
+  pct: (v, d = 1) => v == null || isNaN(v) ? '—' : (v * 100).toLocaleString('pt-BR', {minimumFractionDigits: d, maximumFractionDigits: d}) + '%',
+  int: v => v == null || isNaN(v) ? '—' : Number(v).toLocaleString('pt-BR'),
+  metaCls: v => v == null ? 'dna-na' : v >= 1 ? 'dna-ok' : v >= 0.8 ? 'dna-warn' : 'dna-bad',
+  mgCls: v => v == null ? 'dna-na' : v >= 0.45 ? 'dna-ok' : v >= 0.40 ? 'dna-warn' : 'dna-bad'
+};
+</script>
+
+<script>
+(function () {
+  const F = window.dnaFmt;
+  const fromVendas = field => (el) => { const d = dash.data('vendas'); el.textContent = d.status === 'ok' && d.data[0] ? d.data[0][field] : '—'; };
+  dash.draw('semIni', fromVendas('SemanaInicio'));
+  dash.draw('semFim', fromVendas('SemanaFim'));
+  dash.draw('hoje', fromVendas('Hoje'));
+  dash.draw('mesAnt', (el) => {
+    const d = dash.data('churn'); const r = d.status === 'ok' ? d.data.find(x => x.Grupo === 'Area' && x.Ordem === 1) : null;
+    if (!r || !r.Mes) { el.textContent = '—'; return; }
+    const [yy, mm] = r.Mes.split('-'); el.textContent = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][+mm - 1] + '/' + yy;
+  });
+  const ind = (field, fmt, clsFn) => (el) => {
+    const d = dash.data('indicadores');
+    if (d.status === 'loading' || d.data == null) { el.textContent = '—'; return; }
+    el.classList.remove('dash-skeleton');
+    const r = d.data.find(x => x.Grupo === 'Area');
+    const v = r ? r[field] : null;
+    el.replaceChildren();
+    if (clsFn) { const s = document.createElement('span'); s.className = 'dna-dot ' + clsFn(v); el.append(s); }
+    el.append(document.createTextNode(fmt(v)));
+  };
+  dash.draw('pctSemArea', ind('PctSemana', v => F.pct(v, 0), F.metaCls));
+  dash.draw('fatSemArea', ind('FatSemana', F.brl));
+  dash.draw('metaSemArea', ind('MetaSemana', F.brl));
+  dash.draw('pctMesArea', ind('PctMes', v => F.pct(v, 0)));
+  dash.draw('fatMesArea', ind('FatMes', F.brl));
+  dash.draw('metaMesArea', ind('MetaMes', F.brl));
+  dash.draw('mgArea', ind('Margem', v => F.pct(v), F.mgCls));
+  dash.draw('churnArea', ind('ChurnMesAnterior', v => F.pct(v)));
+  dash.draw('novosArea', ind('NovosSemana', F.int));
+  dash.draw('reatArea', ind('ReativadosSemana', F.int));
+  dash.draw('inatArea', ind('InativadosSemana', F.int));
+
+  dash.draw('takeaway', (el) => {
+    const d = dash.data('indicadores');
+    if (!d.data || d.status === 'loading') { el.textContent = ''; return; }
+    const a = d.data.find(r => r.Grupo === 'Area');
+    if (!a || a.PctSemana == null) { el.textContent = ''; return; }
+    const rows = d.data.filter(r => r.Grupo !== 'Area' && r.PctSemana != null);
+    const verdes = rows.filter(r => r.PctSemana >= 1).map(r => r.Responsavel);
+    const verm = rows.filter(r => r.PctSemana < 0.8).map(r => r.Responsavel);
+    let t = 'Na semana anterior a área fez ' + F.pct(a.PctSemana, 0) + ' da meta proporcional e, no mês, já soma ' + F.pct(a.PctMes, 0) + ' da meta.';
+    if (verdes.length) t += ' Bateram a meta da semana: ' + verdes.join(', ') + '.';
+    if (verm.length) t += ' Abaixo de 80% na semana: ' + verm.join(', ') + '.';
+    el.textContent = t;
+  });
+
+  dash.draw('tabela', (tb) => {
+    const d = dash.data('indicadores');
+    tb.replaceChildren();
+    if (d.status === 'error') { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 14; td.className = 'dna-err'; td.textContent = 'Não foi possível carregar os indicadores.'; return; }
+    if (!d.data) return;
+    let last = null;
+    for (const r of d.data) {
+      if (r.Cargo !== last) { const s = tb.insertRow(); s.className = 'sep'; const c = s.insertCell(); c.colSpan = 14; c.textContent = r.Cargo; last = r.Cargo; }
+      const tr = tb.insertRow(); tr.dataset.key = r.Grupo;
+      const cell = (txt, num, cls) => { const td = tr.insertCell(); if (num) td.className = 'num'; if (cls) { const s = document.createElement('span'); s.className = 'dna-dot ' + cls; td.append(s); } td.append(document.createTextNode(txt)); };
+      cell(r.Cargo); cell(r.Responsavel); cell(r.Escopo);
+      cell(F.brl(r.FatSemana), true); cell(F.brl(r.MetaSemana), true); cell(F.pct(r.PctSemana, 0), true, F.metaCls(r.PctSemana));
+      cell(F.brl(r.FatMes), true); cell(F.brl(r.MetaMes), true); cell(F.pct(r.PctMes, 0), true);
+      cell(F.pct(r.Margem), true, r.Margem == null ? null : F.mgCls(r.Margem));
+      cell(F.pct(r.ChurnMesAnterior), true);
+      cell(F.int(r.NovosSemana), true); cell(F.int(r.ReativadosSemana), true); cell(F.int(r.InativadosSemana), true);
+    }
+  });
+
+  dash.draw('churnChart', (el) => {
+    const d = dash.data('churn');
+    if (d.status === 'loading') return;
+    el.replaceChildren();
+    if (d.status === 'error') { const p = document.createElement('p'); p.className = 'dna-err'; p.textContent = 'Não foi possível carregar o churn.'; el.append(p); return; }
+    if (d.status !== 'ok' || !d.data.length) return;
+    const names = { Area: 'Área', Marvin: 'Marvin', Aline: 'Aline', Raphael: 'Raphael', Tiago: 'Tiago' };
+    const months = [...new Set(d.data.map(r => r.Mes))].sort();
+    const series = Object.keys(names).map(g => ({ g: names[g], pts: months.map(m => { const r = d.data.find(x => x.Grupo === g && x.Mes === m); return r && r.Churn != null ? { m, v: r.Churn, ina: r.Inativados, base: r.AtivosMesAnterior } : null; }).filter(Boolean) }));
+    const W = el.clientWidth || 600, H = 240, M = { t: 12, r: 96, b: 28, l: 44 };
+    const x = d3.scalePoint().domain(months).range([M.l, W - M.r]).padding(0.3);
+    const y = d3.scaleLinear().domain([0, (d3.max(series.flatMap(s => s.pts.map(p => p.v))) || 0.1) * 1.15]).nice().range([H - M.b, M.t]);
+    const mfmt = m => { const [yy, mm] = m.split('-'); return ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][+mm - 1] + '/' + yy.slice(2); };
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', 'Churn mensal da área e dos times nos últimos quatro meses fechados');
+    svg.append('g').attr('transform', `translate(${M.l},0)`).call(d3.axisLeft(y).ticks(4).tickFormat(v => (v * 100).toFixed(0) + '%').tickSize(-(W - M.l - M.r))).call(g => { g.select('.domain').remove(); g.selectAll('line').style('stroke', 'var(--cds-chart-grid)'); });
+    svg.append('g').attr('transform', `translate(0,${H - M.b})`).call(d3.axisBottom(x).tickFormat(mfmt)).call(g => g.selectAll('line,.domain').style('stroke', 'var(--cds-chart-axis)'));
+    const tip = document.createElement('div'); tip.className = 'dna-tip'; tip.hidden = true; el.append(tip);
+    const ends = [];
+    series.forEach((s, i) => {
+      const c = dash.colors[i % dash.colors.length];
+      svg.append('path').datum(s.pts).attr('fill', 'none').style('stroke', c).attr('stroke-width', i === 0 ? 3 : 1.75).attr('d', d3.line().x(p => x(p.m)).y(p => y(p.v)));
+      svg.selectAll(null).data(s.pts).join('circle').attr('cx', p => x(p.m)).attr('cy', p => y(p.v)).attr('r', 4).style('fill', c)
+        .on('pointerenter', (ev, p) => { tip.hidden = false; tip.textContent = `${s.g} · ${mfmt(p.m)}: ${F.pct(p.v)} (${p.ina} de ${p.base})`; tip.style.left = Math.max(0, Math.min(x(p.m) + 8, W - 220)) + 'px'; tip.style.top = Math.max(0, y(p.v) - 34) + 'px'; })
+        .on('pointerleave', () => { tip.hidden = true; });
+      const lp = s.pts[s.pts.length - 1]; if (lp) ends.push({ y: y(lp.v), x: x(lp.m), t: s.g + ' ' + F.pct(lp.v, 1), c });
+    });
+    ends.sort((a, b) => a.y - b.y);
+    for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 13) ends[i].y = ends[i - 1].y + 13;
+    ends.forEach(e => svg.append('text').attr('x', e.x + 8).attr('y', e.y + 4).text(e.t));
+  });
+})();
+</script>
+
+<p class="dna-pub">Dados do Qlik publicados em 21/12/2026 14:19.</p>
+</div>
+</body></html>

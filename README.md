@@ -85,3 +85,9 @@ Escolha do Yghor em 13/11: envio manual por botões (sem API da Meta, sem custo)
 - Cada painel vai para `rca/<token>/index.html` no site, compactado e criptografado (AES-GCM, PBKDF2 com a senha do RCA). O link é fixo por RCA; o navegador do RCA lembra a senha depois da primeira vez. Sem a senha ninguém vê a carteira, mesmo com o site público.
 - Página de envio do Yghor: `envio/<token>/` no site (senha dele) e `privado/envio_whatsapp_<data>.html` (sem senha, fora do git). Um botão por RCA abre o WhatsApp com mensagem e link prontos; "Enviar senha" para a primeira vez; botões para compartilhar a imagem dos rankings (JPEG reduzido do PNG do dia).
 - Tokens, senhas, nomes de exibição e telefones: `privado/whatsapp_rcas.json` (fora do git; não apagar, senão links e senhas mudam). A chave `_envio` é a página do Yghor. Telefone vazio = o WhatsApp pede o contato; o telefone digitado na página fica salvo no aparelho.
+
+## Painel DNA Dellamed (Vendas Externas)
+- Página: `dna/index.html` → https://gehlen-gif.github.io/acompanhamento-boped/dna/ (a mesma do painel online do Claude, https://claude.ai/artifact/MsUtfWhCZd4qCwkg8GXAie, que lê o Qlik ao vivo).
+- Atualizar: rodar com o conector Qlik as 3 consultas de `dados/base/dna_consultas.json` (`qlik_create_data_object`, argumentos exatamente como estão), salvar as respostas em `dados/dna/vendas.json`, `semana.json` e `churn.json` e rodar `python3 atualizar_dna.py`.
+- Indicadores: semana anterior (realizado × meta budget proporcional aos dias úteis), mês (realizado × meta do mês), margem do mês, churn do mês anterior e clientes novos, reativados e inativados da semana anterior, por cargo (área, Marvin, Pedro/TurbON, regionais Aline, Raphael e Tiago, Patrícia e Rangel).
+- Arquivos: `dna/dna_fonte.html` (página), `dna/dna_shell.html` (casca que imita a API `dash` com os dados embutidos), `dna/d3.min.js` (d3 v7.9.2).
