@@ -236,6 +236,26 @@
     {
      "expression": "Count({1<Gerente_Time_ATUAL={'LUCAS ENRICO GREGOL'},Time_ATUAL={\"*Tiago*\"},DT_INATIVACAO={\"=Floor(Num(DT_INATIVACAO))>=$(=Num(WeekStart(Today(),-1,0))) and Floor(Num(DT_INATIVACAO))<=$(=Num(Floor(WeekEnd(Today(),-1,0))))\"}>} distinct CODGRUPO)",
      "label": "Tiago__Inativados"
+    },
+    {
+     "expression": "Count({1<Gerente_Time_ATUAL={'LUCAS ENRICO GREGOL'},[Status Cliente]={'Carteira Total'}>} distinct CODGRUPO)",
+     "label": "Area__Carteira"
+    },
+    {
+     "expression": "Count({1<Gerente_Time_ATUAL={'LUCAS ENRICO GREGOL'},Time_ATUAL={\"*BOINAS*\",\"*BEHIKES*\"},[Status Cliente]={'Carteira Total'}>} distinct CODGRUPO)",
+     "label": "Marvin__Carteira"
+    },
+    {
+     "expression": "Count({1<Gerente_Time_ATUAL={'LUCAS ENRICO GREGOL'},Time_ATUAL={\"*Aline Lins*\"},[Status Cliente]={'Carteira Total'}>} distinct CODGRUPO)",
+     "label": "Aline__Carteira"
+    },
+    {
+     "expression": "Count({1<Gerente_Time_ATUAL={'LUCAS ENRICO GREGOL'},Time_ATUAL={\"*Raphael*\"},[Status Cliente]={'Carteira Total'}>} distinct CODGRUPO)",
+     "label": "Raphael__Carteira"
+    },
+    {
+     "expression": "Count({1<Gerente_Time_ATUAL={'LUCAS ENRICO GREGOL'},Time_ATUAL={\"*Tiago*\"},[Status Cliente]={'Carteira Total'}>} distinct CODGRUPO)",
+     "label": "Tiago__Carteira"
     }
    ]
   },
