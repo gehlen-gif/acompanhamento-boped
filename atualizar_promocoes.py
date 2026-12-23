@@ -38,8 +38,39 @@ def variacoes(sub, itens, todos):
     return ' · '.join(out)
 
 
+def sem_excluidos(promos):
+    """Tira os itens que saíram da promoção antes do fim (dados/base/promocoes_excluidas.json, por código; desde
+    23/12/2026). Num item com vários códigos (ex.: D400 T40 / T44 / T46) sai só o tamanho excluído, quando a lista de
+    nomes no histórico tem um nome por código; se sobrarem todos os códigos excluídos, o item inteiro sai."""
+    arq = DADOS / 'base' / 'promocoes_excluidas.json'
+    if not arq.exists():
+        return promos
+    fora = {c.lstrip('0') for c in json.loads(arq.read_text(encoding='utf-8')).get('itens', {})}
+    out, tirados = [], []
+    for p in promos:
+        cods = [c.strip() for c in str(p.get('codigo', '')).split('/') if c.strip()]
+        # códigos abreviados ("06470 / 71 / 72"): completa com o começo do primeiro
+        cheios = [c if len(c) >= len(cods[0]) else cods[0][:len(cods[0]) - len(c)] + c for c in cods] if cods else []
+        sai = [i for i, c in enumerate(cheios) if c.lstrip('0') in fora]
+        if not sai:
+            out.append(p)
+        elif len(sai) == len(cheios):
+            tirados.append(p['item'])
+        elif len(p['itens_historico']) == len(cheios):
+            q = dict(p)
+            q['codigo'] = ' / '.join(c for i, c in enumerate(cods) if i not in sai)
+            q['itens_historico'] = [n for i, n in enumerate(p['itens_historico']) if i not in sai]
+            tirados.append(p['item'] + ' (só ' + ', '.join(cheios[i] for i in sai) + ')')
+            out.append(q)
+        else:
+            out.append(p)
+    if tirados:
+        print('fora da promoção (promocoes_excluidas.json):', '; '.join(tirados))
+    return out
+
+
 def main(hist_xlsx, promos_json):
-    promos = json.loads(Path(promos_json).read_text(encoding='utf-8'))
+    promos = sem_excluidos(json.loads(Path(promos_json).read_text(encoding='utf-8')))
     clientes = json.loads((DADOS / 'carteiras_clientes.json').read_text(encoding='utf-8'))
     grupos = {(g['cod_grupo'], g['vendedor']): g for g in json.loads((DADOS / 'carteiras_grupos.json').read_text(encoding='utf-8'))}
     cli = pd.DataFrame(clientes)[['cod_cliente', 'cod_grupo', 'vendedor']].drop_duplicates()
