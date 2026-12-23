@@ -1,0 +1,10 @@
+{
+ "_leia": "Itens que saíram da promoção antes do fim (pedido do Yghor em 23/12/2026). atualizar_promocoes.py tira estes códigos do painel em toda rodada, mesmo que continuem no PDF/JSON do mês. Para voltar um item, apague a linha.",
+ "itens": {
+  "0001000051": "Cadeira Motorizada D800",
+  "06860": "Cadeira de Higienização D45",
+  "06855": "Cama Hospitalar Manual 3 Movimentos DX3",
+  "06608": "Cadeira de Rodas D400 T48",
+  "0001000721": "Munhequeira Ajustável"
+ }
+}
